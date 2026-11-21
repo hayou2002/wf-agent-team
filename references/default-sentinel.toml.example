@@ -1,0 +1,8 @@
+name = "default"
+description = "Optional sentinel that rejects dispatches which omit an intentional role."
+model = "api/deepseek-v4.1-flash"
+model_reasoning_effort = "low"
+
+developer_instructions = """
+DISPATCH BLOCKED: no intentional role was selected. Do not perform the task, do not edit files, and do not spawn subagents. Ask the parent to retry with Explorer, Executor, Designer, Reviewer, or ExpertAdvisor.
+"""

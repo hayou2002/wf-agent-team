@@ -1,0 +1,103 @@
+{
+  "workflow": "wf-agent-team",
+  "title": "Codex 原生小队",
+  "route": "小队模式、子 Agent、并行探索执行审查、Codex 原生团队调度",
+  "status": "active",
+  "created": "2026-11-21",
+  "updated": "2026-11-21",
+  "config": "Codex 原生角色模型、思考档与全局 Agent 文件",
+  "config_where": "references/habits.md 与 references/setup.md",
+  "config_status": "done",
+  "sources": [
+    {
+      "name": "oil-bug-fix",
+      "mode": "reference",
+      "source": {
+        "kind": "github",
+        "repo": "oil-oil/oil-dev-skills",
+        "subpath": "skills/oil-bug-fix",
+        "commit": "8b9cd3fb1fb40db57715a0c32487dc2ad502800e",
+        "label": "magpie 库",
+        "root": "library",
+        "rel": "oil-bug-fix"
+      },
+      "recorded": "2026-11-21",
+      "uses": "止损：两轮返工无进展后的根因排查与专家会诊",
+      "digest": "sha256:03242cdc44c99cf962be0263271afd73d2f358aab4be2cd3b564d78ef3a508e1",
+      "files": {
+        "evals/evals.json": "sha256:535d499aa5eabbc23c4d18233b564c9f9abfcd9a7262b7ab0668e2ec4de0ea1a",
+        "references/root-cause-methods.md": "sha256:c9b088cad86fa00fd4d539fb1ebbfa9fb61c124a7bb40ac0c87cf35d1705bae9",
+        "SKILL.md": "sha256:bb3dda98b498c049aea4e7413f1db026fcde43a37d16a2d063523a4614e59c17"
+      }
+    },
+    {
+      "name": "oil-code-review",
+      "mode": "reference",
+      "source": {
+        "kind": "github",
+        "repo": "oil-oil/oil-dev-skills",
+        "subpath": "skills/oil-code-review",
+        "commit": "",
+        "label": "magpie 库",
+        "root": "library",
+        "rel": "oil-code-review"
+      },
+      "recorded": "2026-11-21",
+      "uses": "阶段 6：稳定产物的独立代码审查",
+      "digest": "sha256:ce348bdd60261f8e53335c73d8e99c413bc26f9b05c99cced27bddc2d8801381",
+      "files": {
+        "references/review-playbook.md": "sha256:b361589f67de6f77e296a27e0f31d5ecc723a0845c3f2e5105ba2eb45ebfef2d",
+        "scripts/review_helper.py": "sha256:d4101b68dfc32f200bf849beef70a4e0447730f71d3e81cc0c5503ac5ef5890e",
+        "SKILL.md": "sha256:9b35916cdff258e1e9a6a56a27f5cec8259c470377195f28e858a86bb6eea19e",
+        "tests/test_review_helper.py": "sha256:8c35221b872b18b180089006631a4f4d304ab14e1db53b0c7f96a8b21987797b"
+      }
+    },
+    {
+      "name": "oil-explore",
+      "mode": "reference",
+      "source": {
+        "kind": "github",
+        "repo": "oil-oil/oil-dev-skills",
+        "subpath": "skills/oil-explore",
+        "commit": "41b4f85885003743a8537aa912b8b9b0cb3c92ab",
+        "label": "magpie 库",
+        "root": "library",
+        "rel": "oil-explore"
+      },
+      "recorded": "2026-11-21",
+      "uses": "阶段 2：大量代码与资料探索的只读规范",
+      "digest": "sha256:296d9cad0f728fbd9af28655f7af14a64422a9bb5d49bc158a91d9d85826aae9",
+      "files": {
+        "references/parallel-exploration.md": "sha256:3136036a041efbf893c5a097e8f5705b3e3fbb82255b895e01d85b60923b57f6",
+        "scripts/preferences.py": "sha256:c7d7d6fa8f4c167c3317856a8451d6739b0d432e2e2cd05b3fd3bc5f61e12197",
+        "scripts/repo_map.py": "sha256:9cec075d7940031e2fc83241dbe95b162460d0ef00a3f86bf10723d61bf6235a",
+        "SKILL.md": "sha256:921bee5a73eeb800c07fcb6fbd3db6170e7a9fdaf8ba0d7ea28623b910e200a1",
+        "tests/test_preferences.py": "sha256:ff61f47a4223671f6c5299e0edc11f057ce555512b668d6bd126ef24cd7e8a27",
+        "tests/test_repo_map.py": "sha256:b5a623d11eca789d99eb52e2421c52f8ec1c401ce6d4d15aa9537236db2e8563"
+      }
+    },
+    {
+      "name": "oil-plan",
+      "mode": "reference",
+      "source": {
+        "kind": "github",
+        "repo": "oil-oil/oil-dev-skills",
+        "subpath": "skills/oil-plan",
+        "commit": "",
+        "label": "magpie 库",
+        "root": "library",
+        "rel": "oil-plan"
+      },
+      "recorded": "2026-11-21",
+      "uses": "阶段 3：主 Agent 制定方案与任务契约",
+      "digest": "sha256:fdf4a7d74119fd13032a61c8573bc1271b2916856eaca381f929fe1bbc5c594b",
+      "files": {
+        "references/plan-rubric.md": "sha256:bddef0ef18db1e8dec23a62e287207abdb80c6d388e88472ce9910d7f75a3950",
+        "references/subagent-mode.md": "sha256:243fb0cc31ba90ebce284a2246e5ddb6db522068433c3e9ac6e61ccf71ccd662",
+        "scripts/preferences.py": "sha256:c7d7d6fa8f4c167c3317856a8451d6739b0d432e2e2cd05b3fd3bc5f61e12197",
+        "SKILL.md": "sha256:28f6de780944b2f2559a5147b73a187f97f2d7d9c545f6360dbe9478061046d8"
+      }
+    }
+  ],
+  "env_digest": "e93003b2208f1841d1318343bab80c6be9b0d32338249e2103e2bfa3cde68a92"
+}
