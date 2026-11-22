@@ -1,14 +1,30 @@
 {
   "workflow": "wf-agent-team",
-  "title": "Codex 原生小队",
-  "route": "小队模式、子 Agent、并行探索执行审查、Codex 原生团队调度",
+  "title": "Codex 小队调度",
+  "route": "小队模式、子 Agent、并行探索执行审查、codexhost 外部 Agent 派遣与 Magpie 回退",
   "status": "active",
   "created": "2026-11-21",
   "updated": "2026-11-22",
-  "config": "Magpie 资源库 wf 角色、模型与思考档、派遣前预检",
-  "config_where": "references/habits.md 与 references/setup.md",
+  "config": "codexhost 角色/Harness/模型映射；Magpie 回退角色与思考档；派遣前预检",
+  "config_where": "references/backends.md、references/habits.md 与 references/setup.md",
   "config_status": "done",
   "sources": [
+    {
+      "name": "codexhost-delegation",
+      "mode": "reference",
+      "source": {
+        "kind": "local",
+        "label": "本机目录",
+        "root": "shared",
+        "rel": "codexhost-delegation"
+      },
+      "recorded": "2026-11-22",
+      "uses": "阶段 2：codexhost 外部 Agent 派遣、线程等待、追问与取消",
+      "digest": "sha256:93f1bd753d63dfd3ced514a98445a3f1932fc97bd3a9d00eb4b88643b5e27d6b",
+      "files": {
+        "SKILL.md": "sha256:1ff56f80948aae392c908ae87e7c3763d329c60fd305c4b1f1a29cf32b8f93a3"
+      }
+    },
     {
       "name": "oil-bug-fix",
       "mode": "reference",
@@ -99,5 +115,5 @@
       }
     }
   ],
-  "env_digest": "35e84db8ef79c79e38ba643be4fa60765ad13dc58fafe0e232e641f8f8f17702"
+  "env_digest": "7f685cc2a1c2f34f4855df20b4fb9a1a700bf3f4c3ca36177dbe1b232ae23758"
 }

@@ -8,6 +8,7 @@
 
 | 技能 | 版本 | 关系 | 来源 | 安装方式 |
 | --- | --- | --- | --- | --- |
+| codexhost-delegation | — | 引用 | 本机目录 | 随本机技能目录同步（无上游仓库） |
 | oil-bug-fix | 0.1.1 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx skills add oil-oil/oil-dev-skills --skill oil-bug-fix |
 | oil-code-review | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx skills add oil-oil/oil-dev-skills --skill oil-code-review |
 | oil-explore | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx skills add oil-oil/oil-dev-skills --skill oil-explore |
@@ -19,7 +20,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | Magpie 资源库 wf 角色、模型与思考档、派遣前预检 | references/habits.md 与 references/setup.md | 已完成 |
+| (工作流) | codexhost 角色/Harness/模型映射；Magpie 回退角色与思考档；派遣前预检 | references/backends.md、references/habits.md 与 references/setup.md | 已完成 |
 
 ## 凭据与配置
 
