@@ -2,7 +2,7 @@
 
 > 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
 
-更新时间：2026-11-21
+更新时间：2026-11-22
 
 ## 技能依赖
 
@@ -19,7 +19,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | Codex 原生角色模型、思考档与全局 Agent 文件 | references/habits.md 与 references/setup.md | 已完成 |
+| (工作流) | Magpie 资源库 wf 角色、模型与思考档、派遣前预检 | references/habits.md 与 references/setup.md | 已完成 |
 
 ## 凭据与配置
 

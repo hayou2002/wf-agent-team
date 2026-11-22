@@ -15,15 +15,18 @@
 
 ## 角色配置
 
-| 角色 | 默认模型 | 思考档 | 职责 |
+| 角色（Magpie） | 默认模型 | 思考档 | 职责 |
 | --- | --- | --- | --- |
-| Explorer | `api/deepseek-v4.1-flash` | low | 大量代码、日志与资料的只读探索 |
-| Executor | `api/deepseek-v4.1-flash` | high | 在明确写入范围内完成实现 |
-| Designer | `api/kimi-k3` | high | 视觉方向与界面设计 |
-| Reviewer | `api/glm-5.3` | high | 独立审查稳定产物，不修改被审内容 |
-| ExpertAdvisor | 按次选择 | 按次选择 | 复杂决策、专项问题与止损会诊 |
+| `wf-explorer` | `api/deepseek-v4.1-flash` | low | 大量代码、日志与资料的只读探索 |
+| `wf-executor` | `api/deepseek-v4.1-flash` | high | 在明确写入范围内完成实现 |
+| `wf-designer` | `api/kimi-k3` | high | 视觉方向与界面设计 |
+| `wf-reviewer` | `api/glm-5.3` | high | 独立审查稳定产物，不修改被审内容 |
+| `wf-advisor` | 按次选择 | high | 复杂决策、专项问题与止损会诊 |
 
-这些模型标识来自当前个人 Magpie 配置。使用其他模型渠道时，请同时修改角色 TOML 与 `references/habits.md`，不要直接照搬模型名。
+角色统一在 Magpie 资源库 › 子代理中创建，工作流不使用 Codex 自带的同名角色。
+思考档只能写在角色 TOML 的 `model_reasoning_effort`，Magpie 保存角色会冲掉它，
+派遣前用 `references/setup.md` 里的 `ensure-agent-effort.py --apply` 补回。
+这些模型标识来自当前个人配置，换渠道时请同时修改角色与 `references/habits.md`，不要直接照搬模型名。
 
 ## 三种小队
 
@@ -33,7 +36,7 @@
 | 完整小队 | 标准小队在 Review 前加入 Simplify；精简后有改动则重新审查 |
 | 专项小队 | 只保留有收益的角色，例如单独设计、资料探索或独立审查 |
 
-简单问答、小查小改不需要组队。标准小队默认进行一次 Reviewer；低风险专项任务可以说明理由后跳过。
+简单问答、小查小改不需要组队。标准小队默认进行一次 `wf-reviewer`；低风险专项任务可以说明理由后跳过。
 
 ## 安装
 
@@ -82,12 +85,12 @@ npx skills add hayou2002/wf-agent-team
 - `references/playbook.md`：标准、完整、专项小队的执行细节。
 - `references/habits.md`：个人模型偏好与成本约束。
 - `references/setup.md`：安装、权限与恢复说明。
-- `agents/`：可安装到个人角色目录的五份配置。
+- `agents/`：可选的通用角色配置；个人环境不使用，统一以 Magpie 里的 `wf-*` 角色为准。
 - `sources.json`：专项技能引用与工作流元数据。
 
 ## 验证
 
-工作流已通过结构校验与依赖检查。Explorer 和 Reviewer 已在新会话中按指定模型完成只读加载测试；Executor、Designer 和 ExpertAdvisor 已完成配置核对。
+工作流已通过结构校验与依赖检查。`wf-explorer` 和 `wf-reviewer` 已在新会话中按指定模型与思考档完成加载测试；`wf-executor`、`wf-designer`、`wf-advisor` 已完成配置核对。
 
 ## License
 

@@ -4,8 +4,8 @@
   "route": "小队模式、子 Agent、并行探索执行审查、Codex 原生团队调度",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-11-21",
-  "config": "Codex 原生角色模型、思考档与全局 Agent 文件",
+  "updated": "2026-11-22",
+  "config": "Magpie 资源库 wf 角色、模型与思考档、派遣前预检",
   "config_where": "references/habits.md 与 references/setup.md",
   "config_status": "done",
   "sources": [
@@ -99,5 +99,5 @@
       }
     }
   ],
-  "env_digest": "e93003b2208f1841d1318343bab80c6be9b0d32338249e2103e2bfa3cde68a92"
+  "env_digest": "35e84db8ef79c79e38ba643be4fa60765ad13dc58fafe0e232e641f8f8f17702"
 }
