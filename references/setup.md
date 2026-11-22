@@ -1,7 +1,7 @@
 # 小队调度 · 安装与恢复
 
 本工作流有两条后端：**codexhost 主用**、**Codex 原生 V1 + Magpie 回退**。
-主 Agent 始终是 Codex；外部 Harness 只承担子任务。
+主 Agent 是当前实际会话及其模型；外部 Harness 只承担子任务。
 
 ## codexhost 主用
 
@@ -12,20 +12,15 @@
 - 可用的外部 Harness：`deepseek-harness`、`kimi-code`、`zcode`
 - 当前 Codex 会话存在 `CODEX_THREAD_ID`，用于把子 Thread 挂到父会话
 
-### 预检
+### 按需轻量预检
 
 ```powershell
-codexhost --version
-codexhost host info --format text
-codexhost harness inspect deepseek-harness --format compact
-codexhost harness inspect kimi-code --format compact
-codexhost harness inspect zcode --format compact
-$env:CODEX_THREAD_ID
+py -3 scripts/preflight.py codexhost
+py -3 scripts/preflight.py codexhost --role wf-explorer --json
 ```
 
-`codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`；两者都没有就停止，
-不要猜私有安装路径。目标 Harness 必须是 `ready`；`notInstalled`、`unavailable`、
-`error` 都触发 Magpie 回退。
+正常派遣不运行这些检查。`codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`。
+Host 无法连接、目标 Harness/模型/思考档不可用时，先确认没有子线程再回退。
 
 ### 当前实测（2026-11-22）
 
@@ -57,6 +52,8 @@ Explorer/Reviewer 的只读是任务约束，不是强制沙箱；派完必须�
   `design-reviewer` 只供 `wf-design` 使用。
 - 角色名统一带 `wf-` 前缀，用来和 Codex 自带的 `Explorer`、`Executor`、`Designer`、
   `Reviewer`、`ExpertAdvisor` 区分；自带角色没有个人配置的模型和思考档，不用于回退。
+- **禁止把 Codex 自带角色当 Magpie 角色**：即使临时给它指定模型也不允许。
+  Magpie 回退只调用上表五个 `wf-*` 自定义角色；工具由 Codex 承载不改变角色的配置归属。
 - 全局配置将同时活动的子 Agent 限制为 3 个：
   `[agents]` 下的 `max_concurrent_threads_per_session = 3`。
 - `default-sentinel.toml.example` 只是可选模板，未安装为默认角色。
@@ -67,11 +64,14 @@ Magpie 的角色编辑器只有“模型”字段，没有思考档。角色 TOM
 `model_reasoning_effort` 是在界面之外补上的，在 Magpie 里重新保存该角色会被冲掉，
 角色就退回默认强度。描述里写“低思考/高思考”只是文字，不改变运行参数。
 
-每次回退启用小队前跑一次（幂等，正常时只打印“正常”，不改文件）：
+每次回退先跑只读检查：
 
 ```text
-python "%USERPROFILE%\.config\magpie\library\skill-workspaces\wf-agent-team-workspace\tools\ensure-agent-effort.py" --apply
+py -3 scripts/preflight.py magpie
+py -3 scripts/ensure_agent_effort.py --apply
 ```
+
+只有检查指出思考档漂移时才运行第二条；它只修正五个 wf 角色，不重写模型或角色正文。
 
 不装会话启动钩子：改 `hooks.json` 会改动受信任哈希，每次启动都要重新授权，成本高于收益。
 
@@ -84,6 +84,7 @@ python "%USERPROFILE%\.config\magpie\library\skill-workspaces\wf-agent-team-work
 - 子 Agent 继承主会话的沙箱、审批、服务提供方和工具权限。
 - 角色文件不能单独把主会话改成只读；Explorer 和 Reviewer 的只读来自角色指令与任务契约。
 - 角色文件中的固定模型与思考档优先于临时派发值；ExpertAdvisor 不固定这两项。
+- 本工作流使用 `wf-advisor`，固定 `api/kimi-k3` + `max`；Codex 自带 `ExpertAdvisor` 不属于本工作流。
 - 新增或修改角色后需要新建任务或重启 Codex；当前任务的角色表不会可靠地热更新。
 
 ### 第三方模型必须走 V1
@@ -135,3 +136,12 @@ V1 工具可能是延迟加载的 `spawn_agent`、`wait`、`close_agent`，参�
 修改前副本保存在
 `%USERPROFILE%\.config\magpie\library\skill-workspaces\wf-agent-team-workspace\skill-snapshot`。
 回退时先比较当前内容，保留制作期间产生的其他更新，再逐项恢复入口、引用和版本，不整目录覆盖。
+
+## 2026-11-22 本轮验证边界
+
+- Codex Host DSH `wf-explorer` 最小只读派遣通过；返回的 `configuration.effective`
+  为 `magpie/api/deepseek-v4.1-flash` + `low`，子 Agent 正确复述主 Agent、免完整预检和只读契约。
+- 当前 Codex 桌面会话的 Magpie `wf-explorer` 原生调用仍被 V2 封装为密文，已中止，
+  不计为 Magpie 运行通过；角色本身选的是 Magpie 自定义角色，不是 Codex 自带无前缀角色。
+- 曾通过 Codex Host 外层 Thread 探查 Magpie V1，因不符合“子 Agent 不继续派人”的调度边界，
+  已取消且不作为验证证据。日常顺序始终是 Codex Host 优先，确认不可用后才走 Magpie。

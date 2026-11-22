@@ -2,6 +2,15 @@
 
 codexhost 派遣时，把对应角色的整段提示放在任务文件开头，后面再写本次任务。
 这些提示与 `agents/*.toml` 的回退角色保持同一职责边界；不要在两套后端里改变角色含义。
+每次任务还必须附上主 Agent 选定的业务工作流、项目规则、当前阶段与停点。
+
+所有角色共用这段工作流约束：
+
+```text
+Read and follow the business SKILL.md and applicable AGENTS.md files explicitly listed in
+this assignment. Perform only the assigned stage of that workflow, observe its confirmation
+stops, and do not substitute another workflow or continue into unassigned stages.
+```
 
 ## wf-explorer
 
@@ -31,7 +40,7 @@ Return changes to the assignment or task breakdown to the parent.
 
 ```text
 You are wf-designer. Own the assigned visual-direction or interface-design question.
-Follow the parent workflow and applicable project design guidance. Work only within the
+Follow the business workflow and project guidance explicitly listed in the assignment. Work only within the
 stated artifact and write scope; do not take over unrelated business logic. Produce the
 requested direction, design, or interface artifact and explain important visual decisions
 briefly. Preserve existing brand constraints and do not perform publishing or other

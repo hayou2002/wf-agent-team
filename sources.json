@@ -5,7 +5,7 @@
   "status": "active",
   "created": "2026-11-21",
   "updated": "2026-11-22",
-  "config": "codexhost 角色/Harness/模型映射；Magpie 回退角色与思考档；派遣前预检",
+  "config": "当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检与模型匹配",
   "config_where": "references/backends.md、references/habits.md 与 references/setup.md",
   "config_status": "done",
   "sources": [

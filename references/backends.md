@@ -6,24 +6,31 @@
 
 | 条件 | 后端 |
 | --- | --- |
-| `codexhost` 可用、版本 ≥ `0.24.0`、Host 可连、目标 Harness `ready`、`CODEX_THREAD_ID` 存在 | **codexhost** |
-| 任一条件失败，或目标 Harness 不可用/版本过旧 | **Magpie 回退** |
+| 默认，无需先做完整预检 | **codexhost 直接派遣** |
+| 确认连接/派遣失败且没有创建子线程，或用户明确要求 | **Magpie 回退** |
+| 派遣结果状态不明 | **先读取/查重，不切换到另一后端重跑** |
 | 两者都不可用 | 主 Agent 自己完成；不宣称小队已启动 |
 
-先跑只读预检：
+正常派遣不跑预检。连接失败或用户点名检查时，运行：
 
 ```powershell
-codexhost --version
-codexhost host info --format text
-codexhost harness inspect deepseek-harness --format compact
-codexhost harness inspect kimi-code --format compact
-codexhost harness inspect zcode --format compact
-$env:CODEX_THREAD_ID
+py -3 scripts/preflight.py codexhost
+py -3 scripts/preflight.py magpie
 ```
 
-`codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`；该变量也没有时，按
-`codexhost-delegation` 技能的要求处理，不猜路径。外部 Harness 的 `status` 必须是
-`ready`；`notInstalled`、`unavailable`、`error` 都触发回退。
+脚本内部只做只读检查，成功时返回每个角色可选的完整模型标识与思考档，失败时只返回简短原因。
+加 `--json` 可供其他脚本消费；加 `--role wf-explorer` 可只查一个角色。详细命令输出不进主对话。
+
+Codex Host 的检查口径是 Host 可连，以及本次所需 Harness、模型、思考档可用。
+Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`、
+`multi_agent_v2=false`、Codex 角色目录中的 `wf-*.toml` 模型与思考档，以及禁止继续派人的角色约束。
+
+模型匹配取标识最后一个 `/` 后的完整名称：`prefix/api/kimi-k3` 匹配 `kimi-k3`，
+但不匹配 `kimi-k3.1-pro`。派遣时使用脚本返回或 Harness 目录里的**完整模型标识**，
+不要删掉 `magpie/api/` 等前缀，也不要只传模糊关键字。
+
+`codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`。静态检查通过不代表旧会话已热加载角色，
+也不证明实际运行参数正确；实测与静态检查分开报告。
 
 ## 当前可用基线（2026-11-22）
 
@@ -47,12 +54,13 @@ $env:CODEX_THREAD_ID
 | `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | `high` |
 | `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | `max` |
 
-主 Agent 固定为 Codex，不在这张表里。`wf-advisor` 按需派出，不进入标准小队默认流程。
+主 Agent 是当前用户会话及其模型，不在这张表里。`wf-advisor` 按需派出，不进入标准小队默认流程。
 
 ## codexhost 派遣契约
 
 1. 在任务的 `work/` 或 `_temp/` 下写 UTF-8 明文任务文件，至少包含目标、范围、
    入口线索、完成标准、验证命令和返回格式；开头放 [roles.md](roles.md) 中对应角色的提示。
+   单列“工作流契约”：业务 `SKILL.md` 绝对路径、适用 `AGENTS.md`、当前阶段、必须停点、禁止继续派人。
 2. 用独立 `task-name` 区分同类任务；默认挂到当前会话：
 
 ```powershell
@@ -79,6 +87,7 @@ codexhost delegate start `
 7. 返工用 `thread send <thread> --message-file <file>`；中途停止用 `thread cancel`。
    线程忙时不要假设消息会排队，按帮决定 `--steer true` 或 `--interrupt`。
 8. 回读结果后，主 Agent 检查 diff、越界、测试是否被弱化，并亲自运行约定验证。
+9. 读取 Thread 元数据或可得运行记录，核对实际模型/思考档；证据不足写“未验证”。
 
 需要隔离写入时，可以给 executor 加 `--worktree <branch>`；工作流不会自动合并或清理
 worktree，主 Agent 在验收后自行处理。
@@ -95,16 +104,19 @@ worktree，主 Agent 在验收后自行处理。
 
 ## 回退到 Magpie
 
-以下任一情况立即回退，并在回复中写明 `backend=magpie` 和原因：
+以下任一情况在**确认没有创建子线程后**回退，并在回复中写明 `backend=magpie` 和原因：
 
 - `codexhost` 版本低于 `0.24.0`，Host 不可连，或 `RUNTIME_UNREACHABLE`
 - 目标 Harness `notInstalled`、`unavailable`、`error`
-- `delegate start` 失败、Thread 无法等待/读取，或外部 Harness 无法完成登录/审批
-- 用户明确要求使用 Magpie 角色或 Codex 原生子 Agent
+- `delegate start` 明确失败且未创建 Thread，或外部 Harness 无法完成登录/审批
+- 用户明确要求使用 Magpie 的 `wf-*` 自定义角色
+
+返回结果模糊、请求超时或 Thread 已创建但等待/读取失败时，先查询原 Thread，不能换后端重复执行。
 
 回退后：
 
-1. 使用 `references/setup.md` 的 Magpie 角色与 `ensure-agent-effort.py --apply` 预检。
+1. 运行 `py -3 scripts/preflight.py magpie`；只有思考档被界面保存冲掉时才运行
+   `py -3 scripts/ensure_agent_effort.py --apply`，不要每次修改角色文件。
 2. 用 Codex 原生 V1 通道派遣；角色仍为 `wf-explorer` / `wf-executor` /
    `wf-designer` / `wf-reviewer` / `wf-advisor`。
 3. 已经启动的 codexhost 线程先等待或取消并收集结果，不要在未告知用户的情况下
