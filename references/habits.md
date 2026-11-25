@@ -16,12 +16,13 @@
 ## codexhost 主用偏好
 
 - 默认直接用 codexhost 派遣，不做完整预检；失败或用户点名时才跑轻量脚本。
-- Explorer/Executor 走 `kimi-code`，使用 `magpie/api/deepseek-v4.1-flash`，默认均为 `high`；简单探索可按次降为 `low`。
-- Designer/Advisor 走 `kimi-code`，使用 `magpie/api/kimi-k3`，分别为 `high` / `max`。
-- Reviewer 走 `zcode`，使用 `magpie/api/glm-5.3`，思考档 `high`。
+- Explorer/Executor 走 `pi`，使用 `magpie/api/deepseek-v4.1-flash`，默认 `high`；简单探索可按次降为 `low`。
+- Designer/Advisor 走 `workbuddy`，使用 `kimi-k3-1`（Kimi K3），思考档跟随工具默认。
+- 设计执行走 `workbuddy` + `deepseek-v4.1-flash`，独立会话接收设计契约。
+- Reviewer 走 `pi`，使用 `magpie/api/glm-5.3`，思考档 `high`；只承担简单审查，高风险审查升级 ZCode。
 - 精确的 Harness/模型/思考档映射以 [backends.md](backends.md) 为准；本文件只记录偏好。
 
-唯一默认队伍为“日常通用队”：规划偏好 Codex + Kimi K3.1 Pro；探索与执行为 Kimi Code + DeepSeek V4.1 Flash；设计为 Kimi Code + Kimi K3；审查为 ZCode + GLM-5.3。按任务裁剪角色，复杂规划或高风险审查可按次升 `max`，不另切一套流程。
+默认队伍为“方案二”：规划偏好 Codex + Kimi K3.1 Pro；探索与执行为 PI + DeepSeek V4.1 Flash；设计为 WorkBuddy + Kimi K3；设计执行为 WorkBuddy + DeepSeek V4.1 Flash；简单审查为 PI + GLM-5.3。方案一“日常通用队”保留备用。
 
 个人机器配置见 `habits/teams.local.json`，不进 Git。主控不会自动切换当前会话模型；专项 Codex 规划会话仍需单独获准。
 

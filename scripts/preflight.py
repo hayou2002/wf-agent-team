@@ -27,6 +27,10 @@ ROLE_EFFORTS = {
     "wf-reviewer": "high",
     "wf-advisor": "max",
 }
+ROLE_EXACT_MODELS = {
+    ("workbuddy", "wf-designer"): "kimi-k3-1",
+    ("workbuddy", "wf-advisor"): "kimi-k3-1",
+}
 
 
 def model_matches(actual: object, keyword: str) -> bool:
@@ -79,11 +83,11 @@ def check_codexhost(timeout: int, roles: list[str]) -> dict[str, object]:
 
     result: dict[str, object] = {"ok": True, "backend": "codexhost", "host": "connected"}
     harness_by_role = {
-        "wf-explorer": "kimi-code",
-        "wf-executor": "kimi-code",
-        "wf-designer": "kimi-code",
-        "wf-reviewer": "zcode",
-        "wf-advisor": "kimi-code",
+        "wf-explorer": "pi",
+        "wf-executor": "pi",
+        "wf-designer": "workbuddy",
+        "wf-reviewer": "pi",
+        "wf-advisor": "workbuddy",
     }
     inspections = {}
     for harness in sorted(set(harness_by_role.values())):
@@ -102,7 +106,11 @@ def check_codexhost(timeout: int, roles: list[str]) -> dict[str, object]:
         if code == 0 and inspection.get("status") == "ready":
             for model in models:
                 model_id = model.get("ref", {}).get("id")
-                if model_matches(model_id, keyword) and effort in model.get("supportedThinkingOptionIds", []):
+                exact_model = ROLE_EXACT_MODELS.get((harness, role))
+                model_ok = model_id == exact_model if exact_model else model_matches(model_id, keyword)
+                thinking_options = model.get("supportedThinkingOptionIds", [])
+                thinking_ok = not thinking_options or effort in thinking_options
+                if model_ok and thinking_ok:
                     matches.append(model_id)
         selected = sorted(set(matches), key=lambda value: (value.count("/"), len(value), value))
         choice = selected[0] if selected else None

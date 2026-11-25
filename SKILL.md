@@ -3,7 +3,7 @@ name: wf-agent-team
 description: "需要子 Agent、并行协作或小队模式时先走这条:当前主 Agent 先提议,用户同意后按 Explore → Plan → Execute → Verify → Review 验收,按需加入设计、精简与会诊;长任务按单切片、Git 证据和新 Thread 交接。触发场景:用户说「开启小队模式」「派子 Agent」「并行探索/执行/审查」「用团队完成这个任务」。默认直接通过 codexhost 派遣外部 Agent,失败时回退 Codex 原生 V1 + Magpie 角色;简单问答、小查小改直接办理,不用于绕过授权自动组队或代替具体业务工作流。"
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   compatibility: "codexhost delegation primary; native Codex V1 + Magpie fallback"
   host: "codex"
 ---
@@ -127,13 +127,13 @@ metadata:
 
 | 角色 | 默认 Harness | 模型 | 思考档 | 什么时候派 | 返回什么 |
 | --- | --- | --- | --- | --- | --- |
-| `wf-explorer` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` | 大量代码、日志或资料检索 | 主要位置、关系、证据与简短结论，不修改文件 |
-| `wf-executor` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` | 目标、完成标准与写入归属已经明确 | 约定范围内的改动、验证结果与未完成事项 |
-| `wf-designer` | `kimi-code` | `magpie/api/kimi-k3` | `high` | 新建或大改视觉方向、页面与交互设计 | 设计方向或约定产物，不接管普通业务逻辑 |
-| `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | `high` | 标准小队稳定产物、用户点名审查或高风险结果 | 有位置证据的问题清单；无问题也如实报告 |
-| `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | `max` | 高影响决策、专项判断或两轮返工仍无进展 | 独立判断、依据、不确定性与建议 |
+| `wf-explorer` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` | 大量代码、日志或资料检索 | 主要位置、关系、证据与简短结论，不修改文件 |
+| `wf-executor` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` | 目标、完成标准与写入归属已经明确 | 约定范围内的改动、验证结果与未完成事项 |
+| `wf-designer` | `workbuddy` | `kimi-k3-1`（Kimi K3） | 跟随工具默认 | 新建或大改视觉方向、页面与交互设计 | 设计方向或约定产物，不接管普通业务逻辑 |
+| `wf-reviewer` | `pi` | `magpie/api/glm-5.3` | `high` | 简单、边界清楚的稳定产物 | 有位置证据的问题清单；无问题也如实报告 |
+| `wf-advisor` | `workbuddy` | `kimi-k3-1`（Kimi K3） | 跟随工具默认 | 高影响决策、专项判断或两轮返工仍无进展 | 独立判断、依据、不确定性与建议 |
 
-个人“日常通用队”的规划偏好为 Codex + Kimi K3.1 Pro，主控仍留在当前会话，不自动切模型。Kimi Code 使用 DeepSeek 或 K3，GLM 使用 ZCode 的 GLM-5.3。角色提示词见 [roles.md](references/roles.md)。
+个人默认方案二：规划偏好 Codex + Kimi K3.1 Pro，主控仍留在当前会话，不自动切模型。设计执行由 WorkBuddy + `deepseek-v4.1-flash` 在独立会话完成，使用设计契约交接，不虚构新的 Harness 角色。方案一保留为备用，高风险审查可升级回 GLM + ZCode。
 
 以上是现有可用基线，不是永久最优结论。用户指定其他可用模型时按任务重新推荐；默认表与队伍模板冲突时，先核实实际 Harness 支持，再给出变更，不静默换模型。
 

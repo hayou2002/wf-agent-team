@@ -64,7 +64,7 @@
 
 ```powershell
 codexhost delegate start `
-  --harness kimi-code `
+  --harness pi `
   --task-file "D:\...\work\agent-team\wf-explorer-01.md" `
   --task-name "探索-探索者-任务说明-01" `
   --cwd "D:\...\项目" `
@@ -118,7 +118,7 @@ codexhost delegate start `
 7. **Review／集成验收**：独立审查确有收益时，为稳定产物重新提审查方案并获允许；
    用交接启动全新 `wf-reviewer`。主 Agent 回读问题后选择修复或不采纳的理由。
 
-默认 Explore/Execute/Design 用 `kimi-code`，Review 用 `zcode`；专项 Codex 规划会话按次获准，不改变主控归属。
+默认 Explore/Executor/Reviewer 用 `pi`，Design 用 `workbuddy`；设计执行另开 WorkBuddy 会话，专项 Codex 规划按次获准，不改变主控归属。
 
 ## 6. 完整小队与 Simplify
 
@@ -137,7 +137,7 @@ Simplify 不为了缩短文件而拆分，不删除有效防护，不扩大到�
 ## 7. 专项小队
 
 - **视觉设计**：`wf-designer` 负责方向或约定设计产物；普通逻辑交给主 Agent 或 `wf-executor`，
-  最终由 `wf-design` 验证。默认 Harness 为 `kimi-code`，模型 K3。
+  最终由 `wf-design` 验证。默认 WorkBuddy + Kimi K3 做设计，另开 WorkBuddy + DeepSeek 做设计执行，两个会话用设计契约交接。
 - **资料分析**：`wf-explorer` 只回摘要与出处；教学判断、学习记录和最终讲解由主 Agent 负责。
 - **单项审查**：主 Agent 说明范围后派 `wf-reviewer`，不强行增加 Explore 或 Execute。
 - **复杂决策**：`wf-advisor` 不继承对话，按次选择；默认 Kimi Code K3 + `max`。

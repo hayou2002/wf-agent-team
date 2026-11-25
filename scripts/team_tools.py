@@ -17,8 +17,8 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-VALID_ROLES = {"planner", "explorer", "executor", "designer", "reviewer", "advisor"}
-VALID_EFFORTS = {"none", "low", "medium", "high", "max"}
+VALID_ROLES = {"planner", "explorer", "executor", "designer", "design_executor", "reviewer", "advisor"}
+VALID_EFFORTS = {"none", "low", "medium", "high", "max", "enabled"}
 
 
 def read_json(path: Path) -> dict:
@@ -190,7 +190,9 @@ def validate_config(payload: dict) -> list[str]:
         errors.append("models 必须是非空数组")
     if not isinstance(teams, list) or not teams:
         errors.append("teams 必须是非空数组")
-    known = {model.get("id") for model in models or [] if isinstance(model, dict)}
+    known = {model.get("key", model.get("id")) for model in models or [] if isinstance(model, dict)}
+    if len(known) != len(models or []):
+        errors.append("模型 key/id 必须唯一；同名模型跨 Harness 时使用独立 key")
     for model in models or []:
         for field in ("id", "harness", "cost_tier"):
             if not model.get(field):
@@ -227,7 +229,7 @@ def recommend(args: argparse.Namespace) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    models = {model["id"]: model for model in config["models"]}
+    models = {model.get("key", model["id"]): model for model in config["models"]}
     allowed = set(args.models or models)
     unknown = allowed - set(models)
     if unknown:
@@ -239,11 +241,12 @@ def recommend(args: argparse.Namespace) -> int:
     for snapshot in snapshots:
         source_scores = {}
         for entry in snapshot["entries"]:
-            if entry["model_id"] in allowed:
-                source_scores[entry["model_id"]] = max(0, 101 - entry["rank"])
+            matching_keys = [key for key, model in models.items() if entry["model_id"] == model["id"]]
             alias = entry.get("openRouterId")
-            if alias in allowed:
-                source_scores[alias] = max(0, 101 - entry["rank"])
+            matching_keys.extend(key for key, model in models.items() if alias == model["id"])
+            for key in matching_keys:
+                if key in allowed:
+                    source_scores[key] = max(0, 101 - entry["rank"])
         per_source.append({
             "source_id": snapshot["source_id"], "category": snapshot["category"],
             "collected_at": snapshot["collected_at"], "collection_method": snapshot["collection_method"],
@@ -267,13 +270,14 @@ def recommend(args: argparse.Namespace) -> int:
                     break
                 continue
             assignment["harness"] = models[assignment["model"]]["harness"]
+            assignment["model_id"] = models[assignment["model"]]["id"]
             roles[role] = assignment
         if not roles:
             continue
         evidence_score = sum(scores.get(item["model"], 0) for item in roles.values())
         preference_score = sum(10 for item in roles.values() if item["model"] in (args.prefer or []))
         candidates.append({
-            "team_id": team["id"], "roles": roles,
+            "team_id": team["id"], "status": team.get("status", "standby"), "roles": roles,
             "evidence_score": evidence_score,
             "evidence_score_note": "每个独立来源独立计分；此处仅取各来源的最高值，不跨榜相加或平均",
             "preference_score": preference_score,
@@ -282,6 +286,9 @@ def recommend(args: argparse.Namespace) -> int:
     if not candidates:
         print("没有满足任务、预算和可用模型约束的队伍；请调整条件，不自动换成未提供模型。", file=sys.stderr)
         return 1
+    default_teams = [team for team in candidates if team.get("status") == "default"]
+    if default_teams:
+        candidates = default_teams
     candidates.sort(key=lambda item: (-item["combined_score"], item["team_id"]))
     unknown_preferences = sorted(set(args.prefer or []) - set(models))
     warning = "榜单只覆盖对应任务，不等于代码质量、实际费用或本机可用性的证明；派遣前仍需确认。"

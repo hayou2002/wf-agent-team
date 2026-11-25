@@ -150,6 +150,28 @@ class TeamToolsTest(unittest.TestCase):
             self.assertEqual(team_tools.recommend(args), 0)
         self.assertIn("无同分类榜单证据", json.loads(output.getvalue())["warning"])
 
+    def test_default_team_and_distinct_harness_model_keys(self):
+        config = self.config()
+        config["models"].append({"key": "other/fast", "id": "fast", "harness": "other", "cost_tier": "unknown"})
+        config["teams"][0]["roles"]["executor"]["model"] = "fast"
+        config["teams"].append({
+            "id": "方案二", "status": "default", "budget": "balanced",
+            "roles": {
+                "designer": {"model": "design", "thinking": "high"},
+                "design_executor": {"model": "other/fast", "thinking": "enabled"},
+            },
+        })
+        config["task_roles"]["website"]["required"] = ["designer", "design_executor"]
+        path = self.write("config.json", config)
+        args = type("Args", (), {"config": str(path), "snapshots": str(self.root / "none"), "task": "website", "models": None, "budget": None, "prefer": None})
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(team_tools.recommend(args), 0)
+        result = json.loads(output.getvalue())["recommendation"]
+        self.assertEqual(result["team_id"], "方案二")
+        self.assertEqual(result["roles"]["design_executor"]["harness"], "other")
+        self.assertEqual(result["roles"]["design_executor"]["model_id"], "fast")
+
 
 if __name__ == "__main__":
     unittest.main()

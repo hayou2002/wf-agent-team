@@ -34,10 +34,10 @@ Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`�
 
 ## 当前可用基线（2026-11-25）
 
-- 就绪：`codex`、`deepseek-harness`、`kimi-code`、`zcode`、`workbuddy`
+- 就绪：`codex`、`pi`、`workbuddy`；`deepseek-harness`、`kimi-code`、`zcode` 保留备用
 - 未安装/不可用：Claude Code、OpenCode、Cursor CLI、Grok、Qoder 等
 - `pi` 虽显示 ready，但默认模型是 `unknown/unknown`，不进入小队
-- Kimi Code 已核实支持 DeepSeek V4.1 Flash、Kimi K3 与 K3.1 Pro；Codex 支持 K3.1 Pro；ZCode 支持 GLM-5.3。
+- PI 已核实支持 DeepSeek V4.1 Flash 与 GLM-5.3；WorkBuddy 的 Kimi K3 实际 ID 为 `kimi-k3-1`，DeepSeek 为 `deepseek-v4.1-flash`；Codex 支持 K3.1 Pro。
 - DSH、Kimi Code、ZCode 的模型 ID 仍走 `magpie/...`；Magpie 目前仍是这些 Harness 的模型网关
 
 > 这里的“Magpie 回退”只指**调度层**回退到 Codex 原生 V1 + Magpie 角色；
@@ -65,13 +65,13 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 
 | 角色 | Harness | 模型 | 思考档 |
 | --- | --- | --- | --- |
-| `wf-explorer` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` |
-| `wf-executor` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` |
-| `wf-designer` | `kimi-code` | `magpie/api/kimi-k3` | `high` |
-| `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | `high` |
-| `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | `max` |
+| `wf-explorer` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` |
+| `wf-executor` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` |
+| `wf-designer` | `workbuddy` | `kimi-k3-1` | 工具默认 |
+| `wf-reviewer` | `pi` | `magpie/api/glm-5.3` | `high` |
+| `wf-advisor` | `workbuddy` | `kimi-k3-1` | 工具默认 |
 
-主 Agent 是当前用户会话及其模型，不在这张表里。个人“日常通用队”的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。`wf-advisor` 按需派出，不进入标准小队默认流程。
+主 Agent 是当前用户会话及其模型，不在这张表里。默认方案二的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。设计执行使用 WorkBuddy + `deepseek-v4.1-flash`，独立会话承接设计契约。`wf-advisor` 按需派出，不进入标准小队默认流程。
 
 ## codexhost 派遣契约
 
@@ -82,7 +82,7 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 
 ```powershell
 codexhost delegate start `
-  --harness kimi-code `
+  --harness pi `
   --task-file "D:\...\work\agent-team\wf-explorer-01.md" `
   --task-name "探索-探索者-任务说明-01" `
   --cwd "D:\...\项目" `
