@@ -21,7 +21,7 @@ ROLE_MODELS = {
     "wf-advisor": "kimi-k3",
 }
 ROLE_EFFORTS = {
-    "wf-explorer": "low",
+    "wf-explorer": "high",
     "wf-executor": "high",
     "wf-designer": "high",
     "wf-reviewer": "high",
@@ -79,8 +79,8 @@ def check_codexhost(timeout: int, roles: list[str]) -> dict[str, object]:
 
     result: dict[str, object] = {"ok": True, "backend": "codexhost", "host": "connected"}
     harness_by_role = {
-        "wf-explorer": "deepseek-harness",
-        "wf-executor": "deepseek-harness",
+        "wf-explorer": "kimi-code",
+        "wf-executor": "kimi-code",
         "wf-designer": "kimi-code",
         "wf-reviewer": "zcode",
         "wf-advisor": "kimi-code",

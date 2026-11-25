@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-25",
+  "notes": [
+    "planner 由当前主 Agent 担任，不产生外派角色；其模型仅为可选升级建议。",
+    "外派模型需核对当前 Harness 目录；目录中存在不等于每个角色映射已切换。",
+    "成本等级为相对配置标签，不是实时报价；额外费用需用户确认。"
+  ],
+  "models": [
+    {"id": "magpie/api/deepseek-v4.1-flash", "harness": "deepseek-harness", "cost_tier": "low"},
+    {"id": "magpie/api/glm-5.3", "harness": "zcode", "cost_tier": "unknown"},
+    {"id": "magpie/api/kimi-k3", "harness": "kimi-code", "cost_tier": "unknown"},
+    {"id": "magpie/api/kimi-k3.1-pro", "harness": "kimi-code", "cost_tier": "unknown"},
+    {"id": "magpie/api/qwen4-max", "harness": "kimi-code", "cost_tier": "unknown"}
+  ],
+  "teams": [
+    {
+      "id": "default-balanced",
+      "budget": "balanced",
+      "description": "同一套协作骨架，普通环节节省，高风险环节加强；不是独立流程。",
+      "roles": {
+        "planner": {"model": "magpie/api/kimi-k3.1-pro", "thinking": "high"},
+        "explorer": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "low"},
+        "executor": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "high"},
+        "designer": {"model": "magpie/api/qwen4-max", "thinking": "high"},
+        "reviewer": {"model": "magpie/api/glm-5.3", "thinking": "high"}
+      }
+    },
+    {
+      "id": "focused-review",
+      "budget": "high",
+      "description": "仅提高规划、设计与独立审查强度；执行仍按任务选择，不默认全员高配。",
+      "roles": {
+        "planner": {"model": "magpie/api/kimi-k3.1-pro", "thinking": "max"},
+        "explorer": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "low"},
+        "executor": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "high"},
+        "designer": {"model": "magpie/api/qwen4-max", "thinking": "max"},
+        "reviewer": {"model": "magpie/api/glm-5.3", "thinking": "max"}
+      }
+    }
+  ],
+  "task_roles": {
+    "website": {"required": ["executor", "designer"]},
+    "uicomponent": {"required": ["executor", "designer"]},
+    "dataviz": {"required": ["executor", "designer"]},
+    "fullstack": {"required": ["planner", "executor", "reviewer"]},
+    "backend": {"required": ["executor", "reviewer"]},
+    "debugging": {"required": ["explorer", "executor", "reviewer"]},
+    "research": {"required": ["explorer"]},
+    "review": {"required": ["reviewer"]}
+  }
+}

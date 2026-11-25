@@ -7,7 +7,7 @@
 
 ### 依赖
 
-- codexhost `>= 0.24.0`（当前已安装 `0.24.0`）
+- codexhost `>= 0.24.0`（2026-11-24 实测 `0.25.1`）
 - `codexhost-delegation` 技能（本机共享技能）
 - 可用的外部 Harness：`deepseek-harness`、`kimi-code`、`zcode`
 - 当前 Codex 会话存在 `CODEX_THREAD_ID`，用于把子 Thread 挂到父会话
@@ -30,6 +30,9 @@ Host 无法连接、目标 Harness/模型/思考档不可用时，先确认没�
   `magpie/api/kimi-k3`、`magpie/api/glm-5.3`；默认 `deepseek-v4.1-flash`
 - Kimi Code 模型：`magpie/api/deepseek-v4.1-flash`、`magpie/api/kimi-k3.1-pro`、
   `magpie/api/kimi-k3`；默认 `kimi-k3`
+- Kimi Code 的 Magpie 搜索另需直连 `magpie-search`；首次安装/升级后运行
+  `py -3 scripts/ensure_kimi_mcp.py --check`，失败再 `--apply`。详见
+  [kimi-mcp.md](kimi-mcp.md)。
 - ZCode 模型：`magpie/api/glm-5.3`；默认 `glm-5.3`
 
 当前 DSH 没有非 flash 的 V4.1 条目；本工作流的 DeepSeek V4.1 暂用
@@ -42,6 +45,10 @@ Host 无法连接、目标 Harness/模型/思考档不可用时，先确认没�
 
 不要把 `--permission-mode` 写进命令：当前 `delegate start` 没有这个参数。
 Explorer/Reviewer 的只读是任务约束，不是强制沙箱；派完必须检查 diff。
+
+`codexhost 0.25.1` 的派遣/线程命令没有上下文上限、压缩开关或工具调用统计参数。
+长任务依靠 `thread list` 的创建/更新时间、`thread read` 的可读轮次、Git 状态和真实测试
+证据判断收尾；不可见的 token 用量不臆造阈值。接力规则见 [handoff.md](sops/handoff.md)。
 
 ## Magpie 回退
 

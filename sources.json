@@ -1,12 +1,12 @@
 {
   "workflow": "wf-agent-team",
   "title": "Codex 小队调度",
-  "route": "小队模式、子 Agent、并行探索执行审查、codexhost 外部 Agent 派遣与 Magpie 回退",
+  "route": "小队模式、子 Agent、并行探索执行审查、codexhost 派遣、Magpie 回退与长任务分段接力",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-11-22",
-  "config": "当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检与模型匹配",
-  "config_where": "references/backends.md、references/habits.md 与 references/setup.md",
+  "updated": "2026-11-25",
+  "config": "当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检、模型匹配与 Kimi MCP 直连检查",
+  "config_where": "references/backends.md、references/habits.md、references/setup.md 与 references/kimi-mcp.md",
   "config_status": "done",
   "sources": [
     {
@@ -18,11 +18,11 @@
         "root": "shared",
         "rel": "codexhost-delegation"
       },
-      "recorded": "2026-11-22",
+      "recorded": "2026-11-24",
       "uses": "阶段 2：codexhost 外部 Agent 派遣、线程等待、追问与取消",
-      "digest": "sha256:93f1bd753d63dfd3ced514a98445a3f1932fc97bd3a9d00eb4b88643b5e27d6b",
+      "digest": "sha256:9cfacf6f7f8cdce1a78d45c2092346916fd9d34b034c69b7a9d601c8d4d1ac41",
       "files": {
-        "SKILL.md": "sha256:1ff56f80948aae392c908ae87e7c3763d329c60fd305c4b1f1a29cf32b8f93a3"
+        "SKILL.md": "sha256:112f34807620f49b327f32d34345c100f9bea5515602acdc71592f7021c0ebf4"
       }
     },
     {
@@ -115,5 +115,5 @@
       }
     }
   ],
-  "env_digest": "7f685cc2a1c2f34f4855df20b4fb9a1a700bf3f4c3ca36177dbe1b232ae23758"
+  "env_digest": "224512768c77d9e93ebe597725e322aa7387aaa6ea4384d1cf6763bf22499b16"
 }

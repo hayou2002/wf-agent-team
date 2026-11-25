@@ -32,29 +32,46 @@ Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`�
 `codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`。静态检查通过不代表旧会话已热加载角色，
 也不证明实际运行参数正确；实测与静态检查分开报告。
 
-## 当前可用基线（2026-11-22）
+## 当前可用基线（2026-11-25）
 
 - 就绪：`codex`、`deepseek-harness`、`kimi-code`、`zcode`、`workbuddy`
 - 未安装/不可用：Claude Code、OpenCode、Cursor CLI、Grok、Qoder 等
 - `pi` 虽显示 ready，但默认模型是 `unknown/unknown`，不进入小队
-- DSH 当前只有 `deepseek-v4.1-flash`，没有非 flash 的 V4.1 条目
+- Kimi Code 已核实支持 DeepSeek V4.1 Flash、Kimi K3 与 K3.1 Pro；Codex 支持 K3.1 Pro；ZCode 支持 GLM-5.3。
 - DSH、Kimi Code、ZCode 的模型 ID 仍走 `magpie/...`；Magpie 目前仍是这些 Harness 的模型网关
 
 > 这里的“Magpie 回退”只指**调度层**回退到 Codex 原生 V1 + Magpie 角色；
 > 不表示已经切断 DSH/Kimi/ZCode 的 Magpie 模型路由。要彻底停用 Magpie，
 > 需要另配各 Harness 的原生模型账号。
 
+## Kimi Code MCP 前置检查
+
+Kimi Code 的 Magpie 搜索走独立的 stdio `magpie-search`，不经过 hub 的
+`find_tools`/`call_tool`。这是唯一需要在派遣前额外检查的 Harness；其他
+Harness 仍保持“正常派遣不跑预检”。
+
+首次在本机派遣 `kimi-code`、升级 Kimi 后，或 Kimi 报 MCP 工具缺失时：
+
+```powershell
+py -3 scripts/ensure_kimi_mcp.py --check
+py -3 scripts/ensure_kimi_mcp.py --apply
+```
+
+检查只读；`--apply` 只补 `magpie-search` 并备份 `mcp.json`，不改 hub、模型、
+登录或其他服务器。Kimi 需为 2.8.0+（当前可用 canary），详细背景与验证见
+[kimi-mcp.md](kimi-mcp.md)。
+
 ## 默认角色映射
 
 | 角色 | Harness | 模型 | 思考档 |
 | --- | --- | --- | --- |
-| `wf-explorer` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | `low` |
-| `wf-executor` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | `high` |
+| `wf-explorer` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` |
+| `wf-executor` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` |
 | `wf-designer` | `kimi-code` | `magpie/api/kimi-k3` | `high` |
 | `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | `high` |
 | `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | `max` |
 
-主 Agent 是当前用户会话及其模型，不在这张表里。`wf-advisor` 按需派出，不进入标准小队默认流程。
+主 Agent 是当前用户会话及其模型，不在这张表里。个人“日常通用队”的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。`wf-advisor` 按需派出，不进入标准小队默认流程。
 
 ## codexhost 派遣契约
 
@@ -65,12 +82,12 @@ Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`�
 
 ```powershell
 codexhost delegate start `
-  --harness deepseek-harness `
+  --harness kimi-code `
   --task-file "D:\...\work\agent-team\wf-explorer-01.md" `
-  --task-name "wf-explorer-01" `
+  --task-name "探索-探索者-任务说明-01" `
   --cwd "D:\...\项目" `
   --model magpie/api/deepseek-v4.1-flash `
-  --thinking low `
+  --thinking high `
   --parent-thread $env:CODEX_THREAD_ID `
   --watch true `
   --format json
@@ -88,6 +105,11 @@ codexhost delegate start `
    线程忙时不要假设消息会排队，按帮决定 `--steer true` 或 `--interrupt`。
 8. 回读结果后，主 Agent 检查 diff、越界、测试是否被弱化，并亲自运行约定验证。
 9. 读取 Thread 元数据或可得运行记录，核对实际模型/思考档；证据不足写“未验证”。
+10. 记录 `createdAt`／`updatedAt` 和可读到的 `totalTurns`；它们只用于检查点判断。
+
+`codexhost 0.25.1` 不提供上下文 token 用量、剩余额度、单 Turn 工具调用数或强制压缩开关。
+Harness 原生自动压缩只能作为异常兜底，不能作为会话可继续的证明。达到结构收尾条件或
+Harness 明确报限时后，按 [长任务接力 SOP](sops/handoff.md) 保存证据并新开 Thread。
 
 需要隔离写入时，可以给 executor 加 `--worktree <branch>`；工作流不会自动合并或清理
 worktree，主 Agent 在验收后自行处理。

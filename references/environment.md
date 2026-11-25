@@ -2,7 +2,7 @@
 
 > 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
 
-更新时间：2026-11-22
+更新时间：2026-11-25
 
 ## 技能依赖
 
@@ -20,7 +20,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | codexhost 角色/Harness/模型映射；Magpie 回退角色与思考档；派遣前预检 | references/backends.md、references/habits.md 与 references/setup.md | 已完成 |
+| (工作流) | 当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检、模型匹配与 Kimi MCP 直连检查 | references/backends.md、references/habits.md、references/setup.md 与 references/kimi-mcp.md | 已完成 |
 
 ## 凭据与配置
 

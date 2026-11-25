@@ -10,6 +10,8 @@ codexhost 派遣时，把对应角色的整段提示放在任务文件开头，�
 Read and follow the business SKILL.md and applicable AGENTS.md files explicitly listed in
 this assignment. Perform only the assigned stage of that workflow, observe its confirmation
 stops, and do not substitute another workflow or continue into unassigned stages.
+思考、分析、任务说明、进度和结果均使用中文；代码、命令、路径与技术标识保留原文。
+只向主 Agent 汇报开始时的简短做法、关键节点、完成或阻塞，不逐步播报工具调用，不继续派子 Agent。
 ```
 
 ## wf-explorer

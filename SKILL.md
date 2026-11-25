@@ -1,9 +1,9 @@
 ---
 name: wf-agent-team
-description: "需要子 Agent、并行协作或小队模式时先走这条:当前主 Agent 先提议,用户同意后按 Explore → Plan → Execute → Verify → Review 验收,按需加入设计、精简与会诊。触发场景:用户说「开启小队模式」「派子 Agent」「并行探索/执行/审查」「用团队完成这个任务」。默认直接通过 codexhost 派遣外部 Agent,失败时回退 Codex 原生 V1 + Magpie 角色;简单问答、小查小改直接办理,不用于绕过授权自动组队或代替具体业务工作流。"
+description: "需要子 Agent、并行协作或小队模式时先走这条:当前主 Agent 先提议,用户同意后按 Explore → Plan → Execute → Verify → Review 验收,按需加入设计、精简与会诊;长任务按单切片、Git 证据和新 Thread 交接。触发场景:用户说「开启小队模式」「派子 Agent」「并行探索/执行/审查」「用团队完成这个任务」。默认直接通过 codexhost 派遣外部 Agent,失败时回退 Codex 原生 V1 + Magpie 角色;简单问答、小查小改直接办理,不用于绕过授权自动组队或代替具体业务工作流。"
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.8.0"
   compatibility: "codexhost delegation primary; native Codex V1 + Magpie fallback"
   host: "codex"
 ---
@@ -12,6 +12,24 @@ metadata:
 
 **主 Agent 就是用户当前实际使用的 Agent、会话和模型**，不限定为 Codex；它负责需求、拆解、衔接和最终验收，子 Agent 只承担边界明确、确有收益的部分。
 **主 Agent 不外包给其他 Harness；每次实际派遣前都必须先给出方案，并取得用户对该次派遣的明确允许。**
+
+启用小队先进入规划，再决定需要哪些角色。长期项目按 [project-management.md](references/project-management.md) 保存计划、分工、进度、决策和审查；保存队伍不等于自动派遣或同意付费。
+子 Agent 会话统一用中文命名：`阶段－角色－任务－编号`，例如 `调研－探索者－开发库与费用－01`；同类任务只有一个时编号可省略。
+
+## 中文思考与阶段沟通
+
+- 主控和子 Agent 的分析、任务说明、进度与结果使用中文；技术标识保留原文。只给简要依据，不输出冗长内部推理。
+- 一组连续操作开始前说明当前阶段、整组动作和预期产出；同组内部不逐步播报。
+- 阶段完成、计划变化、长任务检查点、失败或需要用户决定时再汇报。多个子 Agent 由主控合并结果，不各自刷屏。
+- 完整触发点、长任务节奏和简短模板见 [communication.md](references/communication.md)；本段是硬规则摘要。
+
+## 模型证据与可调整队伍
+
+- 先按开发任务查同口径原始榜单，再结合用户可用模型、偏好、预算和本地实测推荐；没有对应证据就明确写“暂定”。
+- Design Arena 的官方 API 覆盖网页、UI 组件、数据可视化、全栈和移动应用等分类，但属于偏好票，不证明正确性。SWE-bench、Terminal-Bench 必须保留 Harness、版本、快照与思考档，不跨口径加权。
+- 榜单工具只通过官方 API 或人工导入保存快照，不硬爬不稳定网页；密钥仅从环境变量读取，未配置就提示。历史快照不覆盖。
+- 默认队伍是同一套协作骨架：检索与常规实现重性价比，复杂规划、关键设计与高风险审查按需加强。可保存多套配置，但每个任务只选需要的角色，不把省钱与高质量变成两条冲突流程。
+- 工具、分类与推荐约束见 [model-evidence.md](references/model-evidence.md)，格式示例见 `references/teams.example.json`。个人 Team 搭配按 [配置说明](references/habits/README.md) 保存；示例不冒充用户选择，工具建议不代替逐批授权和实际配置回读。
 
 ## 先问清，再提派遣方案
 
@@ -63,6 +81,10 @@ metadata:
 一次任务只走一条后端，不在同一阶段混用。选路、预检和命令契约见
 [backends.md](references/backends.md)。
 
+**Kimi Code 例外**：Kimi Code 第一次在本机派遣、升级后或 MCP 工具缺失时，先按
+[kimi-mcp.md](references/kimi-mcp.md) 运行 `scripts/ensure_kimi_mcp.py --check`；
+失败再 `--apply`。这是 Kimi 专属前置检查，不改变其他 Harness 的常规派遣。
+
 > 注意：codexhost 主用替换的是**派遣层**；DSH/Kimi/ZCode 当前的模型 ID 仍是
 > `magpie/...`，Magpie 仍是这些 Harness 的模型网关。要完全停用 Magpie 模型层，
 > 需要另配各 Harness 的原生账号/模型，不属于这次调度适配的范围。
@@ -91,7 +113,7 @@ metadata:
 | 用法 | 什么时候 | 固定顺序与裁剪 |
 | --- | --- | --- |
 | 直接办理 | 普通问答、少量检索、改法明确的小任务 | 主 Agent 独立完成，不显示小队提示 |
-| 标准小队 | 跨模块实现、重要修复、探索与执行确有独立收益 | Explore → 主 Agent 定方案 → Execute → 主 Agent 验证 → Review → 验收 |
+| 标准小队 | 跨模块实现、重要修复、探索与执行确有独立收益 | Explore → 短 Plan → 单切片 Execute → 主 Agent 验证 → 条件提交 → 交接 → 新 Thread |
 | 完整小队 | 重要改动、准备提交、用户要求精简或完整团队 | 标准小队在 Review 前加入 Simplify；精简后有改动则派全新 Reviewer 终审 |
 | 专项小队 | 设计、资料分析、单项审查、复杂决策 | 保留有收益的阶段，说明跳过项；不为了凑齐角色增加调用 |
 
@@ -105,14 +127,15 @@ metadata:
 
 | 角色 | 默认 Harness | 模型 | 思考档 | 什么时候派 | 返回什么 |
 | --- | --- | --- | --- | --- | --- |
-| `wf-explorer` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | `low` | 大量代码、日志或资料检索 | 主要位置、关系、证据与简短结论，不修改文件 |
-| `wf-executor` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | `high` | 目标、完成标准与写入归属已经明确 | 约定范围内的改动、验证结果与未完成事项 |
+| `wf-explorer` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` | 大量代码、日志或资料检索 | 主要位置、关系、证据与简短结论，不修改文件 |
+| `wf-executor` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | `high` | 目标、完成标准与写入归属已经明确 | 约定范围内的改动、验证结果与未完成事项 |
 | `wf-designer` | `kimi-code` | `magpie/api/kimi-k3` | `high` | 新建或大改视觉方向、页面与交互设计 | 设计方向或约定产物，不接管普通业务逻辑 |
 | `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | `high` | 标准小队稳定产物、用户点名审查或高风险结果 | 有位置证据的问题清单；无问题也如实报告 |
 | `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | `max` | 高影响决策、专项判断或两轮返工仍无进展 | 独立判断、依据、不确定性与建议 |
 
-当前 DSH 目录只暴露 `deepseek-v4.1-flash`；本工作流里的“DeepSeek V4.1”暂指该模型。
-Kimi Code 使用 K3，GLM 使用 ZCode 的 GLM-5.3。角色提示词见 [roles.md](references/roles.md)。
+个人“日常通用队”的规划偏好为 Codex + Kimi K3.1 Pro，主控仍留在当前会话，不自动切模型。Kimi Code 使用 DeepSeek 或 K3，GLM 使用 ZCode 的 GLM-5.3。角色提示词见 [roles.md](references/roles.md)。
+
+以上是现有可用基线，不是永久最优结论。用户指定其他可用模型时按任务重新推荐；默认表与队伍模板冲突时，先核实实际 Harness 支持，再给出变更，不静默换模型。
 
 ## 调度硬规则
 
@@ -133,8 +156,19 @@ Kimi Code 使用 K3，GLM 使用 ZCode 的 GLM-5.3。角色提示词见 [roles.m
 - **问题归用户**：外部线程出现需要用户决策、额外授权或敏感信息的问题时，停下来问用户；不要替用户回答。
 - **结果必须验收**：回读 Thread、检查工作区 diff、亲自运行真实测试；外部 Agent 自报完成不等于验收通过。
 - **核验实际配置**：记录请求的模型/思考档；能从 Thread、日志或运行信息核对实际值就核对，拿不到证据时标为“未验证”，不得把请求值冒充实测值。
-- **全部返回后统一汇报**：多个子 Agent 全部到终态后，用简短清单呈现各角色结果、整体进展、下一步和“用户现在需要做什么”；没有待办明确写“无需操作”，详细证据按需展开。
+- **开工先预告一组操作**：说明当前阶段、连续要做什么和预期产出；不为同一组内的每个命令、文件或测试单独发消息。
+- **全部返回后统一汇报**：多个子 Agent 全部到终态后，用简短清单呈现各角色结果、整体进展、下一步和“用户现在需要做什么”；没有待办明确写“无需操作”，详细证据按需展开。失败、越界或需用户动作不等全批结束。
+- **阶段进度可追踪**：启用小队后在项目进度档案记录任务、目的、角色、模型、Harness、状态、产出和下一步。无里程碑变化不重复刷状态。
+- **逐片审查**：计划阶段先分切片，每片完成即做风险相称的审查；普通小改可自验，跨模块、高风险和最终集成结果独立审查，不把问题都堆到项目结束。
 - **下一批重新获准**：汇报后如需继续派人，给新的具体方案并等待允许；不得沿用上批授权。
+- **单 Thread 只做一件事**：一个 Thread 只承担一个探索问题、一轮短方案、一个纵向切片实现
+  或一次独立评审；完成后收尾，不把整个项目塞进同一长会话。
+- **在可验证边界收尾**：一次切片实现并验证、一次集成、一次评审、一次返工完成，或 Harness
+  明确报接近上下文上限/压缩/截断时，停止继续改代码，先保存 Git 与真实测试证据并生成交接。
+- **禁止无限续同一 Thread**：同一任务最多在同 Thread 内返工一次；第二次返工、连续两轮无
+  实质进展，或出现 `failed`／`unavailable`，改用交接后新开 Thread，不边压缩边继续。
+- **自动压缩只是兜底**：不能控制上下文上限，也不能把自动 compaction 当成交接；Git、
+  确定性交接和真实验证优先。可观测/不可观测信号见 [长任务接力 SOP](references/sops/handoff.md)。
 - **高风险留在主线程**：发布、部署、删除数据、线上配置、付费与对外动作按原业务工作流停点执行，不交给子 Agent 自行决定。
 - **两轮止损**：同一任务最多两轮返工；仍无实质进展就停止，汇报事实与已排除方向，必要时提议 `wf-advisor`。
 
@@ -150,6 +184,9 @@ Kimi Code 使用 K3，GLM 使用 ZCode 的 GLM-5.3。角色提示词见 [roles.m
 角色映射、模型与成本偏好见 [habits.md](references/habits.md)。
 VibeCode 的按需接入、单 Agent 降级与进度框架见
 [场景 SOP 索引](references/sops/index.md) 中的 VibeCode 协作 SOP。
+
+项目档案、派遣任务契约、审查时点和效率监控见
+[project-management.md](references/project-management.md)。
 codexhost 与 Magpie 两条后端的预检、命令和恢复见 [backends.md](references/backends.md)
 与 [setup.md](references/setup.md)。技能依赖清单见 [environment.md](references/environment.md)。
 

@@ -9,25 +9,26 @@
 **codexhost** 把子任务派给外部 Harness，codexhost 不可用时回退到
 **Codex 原生 V1 + Magpie 角色**。
 
+支持中文阶段沟通、按开发任务保存模型榜单快照、按可用模型与预算推荐 Harness/思考档、可调整队伍模板，以及项目计划与逐片审查档案。榜单只作证据，不等于自动派遣；未配置 API 时支持明确标记的手工快照。
+
 ## 为什么需要它
 
 - **先确认，再产生费用**：默认直接办理，不为了“团队感”自动增加子 Agent。
 - **主工作台跟随当前会话**：任意 Agent/模型都可统筹，方案和验收不外包。
-- **调用模型自家的 Agent**：DeepSeek 走 DSH，Kimi 走 Kimi Code，GLM 走 ZCode。
+- **按个人队伍选 Agent**：个人配置与仓库示例分开，不把某台机器的偏好当作所有用户的默认。
 - **结果必须验收**：外部 Agent 的自报不能替代文件检查、真实测试和主 Agent 的最终判断。
 
 ## 默认角色映射
 
 | 角色 | Harness | 模型 | 思考档 | 职责 |
 | --- | --- | --- | --- | --- |
-| `wf-explorer` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | low | 大量代码、日志与资料的只读探索 |
-| `wf-executor` | `deepseek-harness` | `magpie/api/deepseek-v4.1-flash` | high | 在明确写入范围内完成实现 |
+| `wf-explorer` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | high | 大量代码、日志与资料的只读探索 |
+| `wf-executor` | `kimi-code` | `magpie/api/deepseek-v4.1-flash` | high | 在明确写入范围内完成实现 |
 | `wf-designer` | `kimi-code` | `magpie/api/kimi-k3` | high | 视觉方向与界面设计 |
 | `wf-reviewer` | `zcode` | `magpie/api/glm-5.3` | high | 独立审查稳定产物，不修改被审内容 |
 | `wf-advisor` | `kimi-code` | `magpie/api/kimi-k3` | max | 按需的复杂决策与止损会诊 |
 
-主工作台跟随当前会话，不出现在角色表里。DSH 当前只有 `deepseek-v4.1-flash`，
-因此“DeepSeek V4.1”暂指该模型；Kimi 固定 K3；GLM 固定 GLM-5.3。
+主工作台跟随当前会话，不出现在角色表里。个人规划偏好不自动切换当前主会话；个人队伍通过本地配置文件保存，仓库只提供通用示例。
 
 ## 两条后端
 
@@ -38,6 +39,13 @@
 
 一次任务只走一条后端，不静默混用。完整契约见
 `references/backends.md` 与 `references/playbook.md`。
+
+Kimi Code 的 Magpie 搜索使用独立 stdio `magpie-search`；首次派遣、升级后或
+MCP 工具缺失时，先运行 `py -3 scripts/ensure_kimi_mcp.py --check`，失败再
+`--apply`。详见 `references/kimi-mcp.md`。
+
+长任务采用短会话接力：一个 Thread 只做一个探索、切片或评审；完成、返工上限或 Harness
+报上下文限制时，先保存 Git 与真实测试证据，再用一页交接启动新 Thread。
 
 Magpie 回退只使用 `wf-*` 自定义角色，禁止使用 Codex 自带的 `Explorer`、`Executor`、
 `Designer`、`Reviewer`、`ExpertAdvisor` 等无前缀角色。
@@ -80,8 +88,7 @@ py -3 scripts/preflight.py magpie
 ```
 
 脚本只返回简短结果和完整模型标识；模型按最后一个 `/` 后的完整名称匹配，保留 Magpie 前缀。
-三个 Harness 至少需要的角色对应项应为 `ready`。当前实测就绪的是
-`deepseek-harness`、`kimi-code`、`zcode`，Claude Code/OpenCode 未安装。
+所用 Harness 至少需要的角色对应项应为 `ready`。本机已检查 Kimi Code 与 ZCode；其他 Harness 以实际目录为准。
 
 ### 3. 准备 Magpie 回退（可选但建议）
 
@@ -110,17 +117,24 @@ py -3 scripts/preflight.py magpie
 - 发布、部署、删除数据、线上配置与付费动作仍按原业务工作流确认。
 - 同一任务最多两轮返工，仍无进展就停止并报告，必要时再提议专家会诊。
 - 多个子 Agent 全部结束后统一汇报：各角色结果、整体进展、下一步和用户待办；无待办写“无需操作”。
+- 长期项目使用 `scripts/team_tools.py init-project <项目目录>` 创建计划、任务、进度、决策和审查模板，不覆盖已有档案。
+- 个人队伍可保存到 `references/habits/teams.local.json`；该文件不进 Git。仓库内的示例格式不覆盖个人配置。
 
 ## 仓库内容
 
 - `SKILL.md`：触发、授权、后端选择、角色选择与调度硬规则。
 - `references/backends.md`：codexhost 预检、命令、线程生命周期与回退触发。
+- `references/kimi-mcp.md`：Kimi Code 的 Magpie 搜索直连、版本前置检查与修复。
 - `references/roles.md`：外部 Harness 的角色提示。
 - `references/playbook.md`：标准、完整、专项小队的执行细节。
 - `references/habits.md`：个人模型偏好与成本约束。
 - `references/setup.md`：安装、权限、回退与恢复说明。
 - `references/sops/vibecode.md`：VibeCode 的按需接入、单 Agent 降级、逐批授权与进度模板。
-- `scripts/`：Codex Host / Magpie 轻量检查与 Magpie 思考档修复。
+- `references/sops/handoff.md`：长任务阈值、强制收尾、交接模板和新 Thread 启动方式。
+- `references/model-evidence.md`、`references/teams.example.json`：原始榜单、快照、模型推荐和队伍格式示例。
+- `references/project-management.md`：项目档案、派遣契约、逐片审查与效率监控。
+- `references/communication.md`：中文分析、开工整组预告、阶段报告与异常沟通。
+- `scripts/`：Codex Host / Magpie 轻量检查、交接校验与 Magpie 思考档修复。
 - `agents/`：Magpie 回退角色的 TOML 配置。
 - `sources.json`：专项技能引用与工作流元数据。
 
