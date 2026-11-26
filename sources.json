@@ -4,7 +4,7 @@
   "route": "小队模式、子 Agent、并行探索执行审查、codexhost 派遣、Magpie 回退与长任务分段接力",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-11-25",
+  "updated": "2026-11-26",
   "config": "当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检、模型匹配与 Kimi MCP 直连检查",
   "config_where": "references/backends.md、references/habits.md、references/setup.md 与 references/kimi-mcp.md",
   "config_status": "done",

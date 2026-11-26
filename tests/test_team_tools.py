@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import team_tools
+import agent_dashboard
 
 
 class TeamToolsTest(unittest.TestCase):
@@ -84,6 +85,33 @@ class TeamToolsTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(team_tools.init_project(args), 2)
         self.assertTrue((self.root / "project" / "work" / "progress" / "reviews.md").exists())
+
+    def test_dashboard_uses_plain_task_names_and_distinct_review_state(self):
+        args = type("Args", (), {"project": str(self.root), "name": "修好核心操作"})
+        self.assertEqual(agent_dashboard.init_dashboard(args), 0)
+        update = type("Args", (), {
+            "project": str(self.root), "agent": "core", "task": "修复核心操作闭环",
+            "status": "review", "doing": "执行者已交回结果，等待主 Agent 检查。", "needs_user": None,
+            "name": None, "phase": "checking", "summary": "实现已返回，正在检查结果。", "user_action": "",
+        })
+        self.assertEqual(agent_dashboard.update_dashboard(update), 0)
+        result = agent_dashboard.load_dashboard(self.root)
+        self.assertEqual(result["agents"][0]["task"], "修复核心操作闭环")
+        self.assertEqual(result["agents"][0]["status"], "review")
+        self.assertEqual(result["phase"], "checking")
+
+    def test_dashboard_rejects_internal_stage_title_and_does_not_overwrite(self):
+        args = type("Args", (), {"project": str(self.root), "name": "修好核心操作"})
+        self.assertEqual(agent_dashboard.init_dashboard(args), 0)
+        with self.assertRaises(ValueError):
+            agent_dashboard.init_dashboard(args)
+        update = type("Args", (), {
+            "project": str(self.root), "agent": "core", "task": "实施-核心交互闭环",
+            "status": "running", "doing": None, "needs_user": None,
+            "name": None, "phase": None, "summary": None, "user_action": None,
+        })
+        with self.assertRaisesRegex(ValueError, "内部阶段词"):
+            agent_dashboard.update_dashboard(update)
 
     def test_design_arena_documented_response(self):
         raw = {

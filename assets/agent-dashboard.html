@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务看板</title>
+  <style>
+    :root { color-scheme: light; font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; color: #262a2a; background: #f6f7f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 18px 36px; }
+    main { max-width: 640px; margin: 0 auto; }
+    .eyebrow { color: #737d77; font-size: 12px; letter-spacing: .08em; }
+    h1 { font-size: 24px; line-height: 1.4; margin: 8px 0; font-weight: 650; }
+    h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+    p { margin: 0; }
+    .summary { color: #56615a; line-height: 1.65; font-size: 14px; }
+    .track { display: flex; gap: 5px; padding: 0; margin: 22px 0 12px; list-style: none; }
+    .track li { flex: 1; min-width: 0; color: #858e88; font-size: 11px; line-height: 1.5; }
+    .track li::before { content: ""; display: block; height: 4px; border-radius: 3px; background: #dde2dd; margin-bottom: 7px; }
+    .track .done { color: #477553; }
+    .track .done::before { background: #73a07a; }
+    .track .current { color: #4c644d; font-weight: 600; }
+    .track .current::before { background: #d5a04b; }
+    .notice { margin: 18px 0 22px; padding: 12px 14px; border-radius: 9px; background: #edf2eb; font-size: 13px; line-height: 1.6; }
+    .notice.attention { background: #fff1d8; color: #795015; }
+    .task-list { display: grid; gap: 10px; }
+    .task { background: #fff; border: 1px solid #e2e6e0; border-radius: 12px; padding: 15px 16px; }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .task-name { font-size: 15px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+    .status { flex: none; border-radius: 5px; padding: 3px 7px; font-size: 11px; background: #edf0ec; color: #68736a; }
+    .status.running { color: #496a40; background: #e8f1e2; }
+    .status.review { color: #796329; background: #f7efd9; }
+    .status.waiting, .status.blocked { color: #99512e; background: #fbe9df; }
+    .status.done { color: #477553; background: #e8f1e8; }
+    .doing { margin-top: 8px; font-size: 13px; color: #58625b; line-height: 1.65; }
+    .needs-user { margin-top: 10px; padding-top: 9px; border-top: 1px solid #f0e6d7; font-size: 13px; color: #99512e; line-height: 1.6; }
+    .empty { padding: 24px 0; color: #737d77; font-size: 14px; line-height: 1.8; }
+    footer { margin-top: 22px; color: #8a918c; font-size: 11px; line-height: 1.7; }
+    .error { padding: 18px; background: #fff1ed; color: #914b3b; border-radius: 10px; line-height: 1.7; }
+    @media (max-width: 400px) { body { padding: 18px 12px 28px; } h1 { font-size: 21px; } .track li { font-size: 10px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">任务看板 · 自动更新</div>
+    <h1 id="project-name">正在读取任务</h1>
+    <p class="summary" id="summary"></p>
+    <ol class="track" id="track" aria-label="整体进度"></ol>
+    <div class="notice" id="notice"></div>
+    <h2>各项任务</h2>
+    <section class="task-list" id="tasks" aria-live="polite"></section>
+    <footer id="footer">状态由主 Agent 核实后更新；这里不显示命令与原始日志。</footer>
+  </main>
+  <script>
+    const statusText = { queued: "等待开始", running: "正在处理", review: "等待检查", waiting: "等你决定", blocked: "需要处理", done: "已检查通过" };
+    const steps = [
+      ["discovery", "弄清楚"],
+      ["working", "开始处理"],
+      ["checking", "检查结果"],
+      ["delivered", "可以查看"]
+    ];
+    let lastPayload = "";
+    function text(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value;
+      return node;
+    }
+    function render(data) {
+      document.getElementById("project-name").textContent = data.project;
+      document.getElementById("summary").textContent = data.summary || "我会在这里更新整体进度。";
+      const track = document.getElementById("track");
+      track.replaceChildren();
+      const currentIndex = data.phase === "attention" ? 2 : steps.findIndex(([key]) => key === data.phase);
+      steps.forEach(([key, label], index) => {
+        const className = index < currentIndex || data.phase === "delivered" ? "done" : index === currentIndex ? "current" : "";
+        track.append(text("li", className, label));
+      });
+      const notice = document.getElementById("notice");
+      notice.className = `notice${data.phase === "attention" ? " attention" : ""}`;
+      notice.textContent = data.user_action ? `需要你：${data.user_action}` : "你只需要看这里；有新结果或需要处理时，我会更新。";
+      const tasks = document.getElementById("tasks");
+      tasks.replaceChildren();
+      if (!data.agents.length) {
+        tasks.append(text("p", "empty", "还没有分派任务。开始后会在这里看到各项进展。"));
+      }
+      data.agents.forEach((agent) => {
+        const card = text("article", "task", "");
+        const head = text("div", "task-head", "");
+        head.append(text("div", "task-name", agent.task));
+        head.append(text("span", `status ${agent.status}`, statusText[agent.status]));
+        card.append(head);
+        card.append(text("p", "doing", agent.doing || "等待新的进展。"));
+        if (agent.needs_user) card.append(text("p", "needs-user", `需要你：${agent.needs_user}`));
+        tasks.append(card);
+      });
+      const updated = data.updated_at ? new Date(data.updated_at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "尚未更新";
+      document.getElementById("footer").textContent = `更新于 ${updated} · 状态由主 Agent 核实后更新；这里不显示命令与原始日志。`;
+    }
+    async function refresh() {
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) throw new Error("暂时无法读取");
+        const payload = await response.text();
+        if (payload !== lastPayload) {
+          lastPayload = payload;
+          render(JSON.parse(payload));
+        }
+      } catch {
+        if (!lastPayload) {
+          document.getElementById("project-name").textContent = "看板暂时未连接";
+          document.getElementById("summary").textContent = "任务本身不受影响。主 Agent 会继续处理，并在聊天中告诉你重要结果。";
+        }
+      }
+    }
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>

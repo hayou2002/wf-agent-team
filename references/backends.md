@@ -76,15 +76,15 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 ## codexhost 派遣契约
 
 1. 在任务的 `work/` 或 `_temp/` 下写 UTF-8 明文任务文件，至少包含目标、范围、
-   入口线索、完成标准、验证命令和返回格式；开头放 [roles.md](roles.md) 中对应角色的提示。
+   角色允许产物与禁止动作、写入清单、入口线索、完成标准、验证命令和返回格式；开头放 [roles.md](roles.md) 中对应角色的提示。
    单列“工作流契约”：业务 `SKILL.md` 绝对路径、适用 `AGENTS.md`、当前阶段、必须停点、禁止继续派人。
-2. 用独立 `task-name` 区分同类任务；默认挂到当前会话：
+2. 用 `动词 + 具体对象/结果` 作为独立 `task-name`；不用内部阶段、角色或技术配置充当用户可读标题，默认挂到当前会话：
 
 ```powershell
 codexhost delegate start `
   --harness pi `
   --task-file "D:\...\work\agent-team\wf-explorer-01.md" `
-  --task-name "探索-探索者-任务说明-01" `
+  --task-name "查明开发库与费用" `
   --cwd "D:\...\项目" `
   --model magpie/api/deepseek-v4.1-flash `
   --thinking high `
@@ -117,11 +117,13 @@ worktree，主 Agent 在验收后自行处理。
 ## 安全边界
 
 - `delegate start` 没有 `--permission-mode`；不能保证外部 Harness 只读。
-  Explorer/Reviewer 必须在任务文件中明确“不得创建、修改、移动或删除文件”，
+  Explorer/Reviewer 必须在任务文件中明确“不得创建、修改、移动或删除文件”，Designer 必须明确
+  “设计交付即停，不做生产实现”，
   派完仍要检查工作区。
 - 外部 Agent 不继承当前对话、Codex 工具或 `fork_turns` 语义；任务文件必须自包含。
 - 外部 Agent 不得继续派子 Agent；提示中写明“Do not spawn subagents. Return to the parent.”
 - 外部 Harness 可能触发自己的审批或登录窗口；这不是任务失败，但需要用户处理时停止等待。
+- 本工作流不虚构强制只读：设计者与顾问的角色限制也是任务契约，主 Agent 必须回读实际差异。
 - 不把密钥、登录凭据或私有 token 写进任务文件；只写需要的环境说明。
 
 ## 回退到 Magpie
