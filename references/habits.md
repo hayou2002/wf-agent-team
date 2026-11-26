@@ -15,13 +15,15 @@
 
 主 Agent 跟随**用户当前实际使用的 Agent、会话和模型**，可以是任意 Agent/模型。
 需求确认、拆解、方案、最终验收和对外交付都留在当前会话，不因启用小队切换主模型。
+默认直接办理，不主动评估组队；确有独立收益才提议，用户对本次明确分工方案同意前不创建任何子 Agent。
 
 ## codexhost 主用偏好
 
 - 默认直接用 codexhost 派遣，不做完整预检；失败或用户点名时才跑轻量脚本。
 - Explorer/Executor 走 `pi`，使用 `magpie/api/deepseek-v4.1-flash`，默认 `high`；简单探索可按次降为 `low`。
-- Designer/Advisor 走 `workbuddy`，使用 `kimi-k3-1`（Kimi K3），思考档跟随工具默认。
-- 设计执行走 `workbuddy` + `deepseek-v4.1-flash`，独立会话接收设计契约。
+- Designer/Advisor 走 `workbuddy`，使用 `custom-local:Kimi K3`，思考档跟随工具默认。
+- 设计执行走 `workbuddy` + `custom-local:DeepSeek V4.1 Flash`，独立会话接收设计契约。
+- WorkBuddy 的 Magpie 自定义模型仅允许 `custom-local:Kimi K3` 与 `custom-local:DeepSeek V4.1 Flash`；显示名末尾没有 `-1`。`kimi-k3-1` 和不带前缀的 `deepseek-v4.1-flash` 是内置模型，不属于用户配置，不得自动替换或推荐为已配置模型。
 - Reviewer 走 `pi`，使用 `magpie/api/glm-5.3`，思考档 `high`；只承担简单审查，高风险审查升级 ZCode。
 - 精确的 Harness/模型/思考档映射以 [backends.md](backends.md) 为准；本文件只记录偏好。
 

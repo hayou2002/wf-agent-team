@@ -32,12 +32,13 @@ Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`�
 `codexhost` 不在 PATH 时先试 `$env:CODEXHOST_CLI_PATH`。静态检查通过不代表旧会话已热加载角色，
 也不证明实际运行参数正确；实测与静态检查分开报告。
 
-## 当前可用基线（2026-11-25）
+## 当前可用基线（2026-11-26）
 
 - 就绪：`codex`、`pi`、`workbuddy`；`deepseek-harness`、`kimi-code`、`zcode` 保留备用
 - 未安装/不可用：Claude Code、OpenCode、Cursor CLI、Grok、Qoder 等
 - `pi` 虽显示 ready，但默认模型是 `unknown/unknown`，不进入小队
-- PI 已核实支持 DeepSeek V4.1 Flash 与 GLM-5.3；WorkBuddy 的 Kimi K3 实际 ID 为 `kimi-k3-1`，DeepSeek 为 `deepseek-v4.1-flash`；Codex 支持 K3.1 Pro。
+- PI 已核实支持 DeepSeek V4.1 Flash 与 GLM-5.3；Codex 支持 K3.1 Pro。
+- **WorkBuddy 的 Magpie 自定义模型以 `custom-local:` 前缀识别**：`custom-local:Kimi K3` 和 `custom-local:DeepSeek V4.1 Flash`；显示名末尾没有 `-1`。`kimi-k3-1` 和不带前缀的 `deepseek-v4.1-flash` 是 WorkBuddy 内置模型，不是用户的 Magpie 配置。不得把“内置可用”当作“用户已配置”，也不得自动换成内置模型。新增模型须先由用户在 Magpie 中配置并出现在该自定义列表，再更新角色映射。
 - DSH、Kimi Code、ZCode 的模型 ID 仍走 `magpie/...`；Magpie 目前仍是这些 Harness 的模型网关
 
 > 这里的“Magpie 回退”只指**调度层**回退到 Codex 原生 V1 + Magpie 角色；
@@ -67,11 +68,11 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 | --- | --- | --- | --- |
 | `wf-explorer` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` |
 | `wf-executor` | `pi` | `magpie/api/deepseek-v4.1-flash` | `high` |
-| `wf-designer` | `workbuddy` | `kimi-k3-1` | 工具默认 |
+| `wf-designer` | `workbuddy` | `custom-local:Kimi K3` | 工具默认 |
 | `wf-reviewer` | `pi` | `magpie/api/glm-5.3` | `high` |
-| `wf-advisor` | `workbuddy` | `kimi-k3-1` | 工具默认 |
+| `wf-advisor` | `workbuddy` | `custom-local:Kimi K3` | 工具默认 |
 
-主 Agent 是当前用户会话及其模型，不在这张表里。默认方案二的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。设计执行使用 WorkBuddy + `deepseek-v4.1-flash`，独立会话承接设计契约。`wf-advisor` 按需派出，不进入标准小队默认流程。
+主 Agent 是当前用户会话及其模型，不在这张表里。默认方案二的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。设计执行使用 WorkBuddy + `custom-local:DeepSeek V4.1 Flash`，独立会话承接设计契约。`wf-advisor` 按需派出，不进入标准小队默认流程。
 
 ## codexhost 派遣契约
 

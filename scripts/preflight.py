@@ -28,8 +28,8 @@ ROLE_EFFORTS = {
     "wf-advisor": "max",
 }
 ROLE_EXACT_MODELS = {
-    ("workbuddy", "wf-designer"): "kimi-k3-1",
-    ("workbuddy", "wf-advisor"): "kimi-k3-1",
+    ("workbuddy", "wf-designer"): "custom-local:Kimi K3",
+    ("workbuddy", "wf-advisor"): "custom-local:Kimi K3",
 }
 
 
