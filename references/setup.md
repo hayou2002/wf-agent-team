@@ -1,9 +1,16 @@
 # 小队调度 · 安装与恢复
 
-本工作流有两条后端：**codexhost 主用**、**Codex 原生 V1 + Magpie 回退**。
-主 Agent 是当前实际会话及其模型；外部 Harness 只承担子任务。
+本工作流默认使用**当前 Agent 原生 V1 + Magpie 配置的 `wf-*` 角色**。
+主 Agent 和子 Agent 都属于当前 Agent／Harness；外部 Harness 只有用户明确点名才承担子任务。
 
-## codexhost 主用
+## 当前 Codex 原生默认
+
+- 使用 `.codex/agents/` 中的 `wf-explorer`、`wf-executor`、`wf-designer`、`wf-reviewer`、`wf-advisor`。
+- 模型与思考档由 Magpie 配置，但执行环境仍是 Codex，不是“Magpie 后端”。
+- 正常派遣不检查 Codex Host、PI、WorkBuddy 或其他外部 Harness；角色异常时才按需检查原生配置。
+- 下文“Magpie 回退”是历史资料标题，实际内容就是当前原生角色的安装与维护。
+
+## codexhost 外部 Harness（仅显式选择）
 
 ### 依赖
 
@@ -50,7 +57,7 @@ Explorer/Reviewer 的只读是任务约束，不是强制沙箱；派完必须�
 长任务依靠 `thread list` 的创建/更新时间、`thread read` 的可读轮次、Git 状态和真实测试
 证据判断收尾；不可见的 token 用量不臆造阈值。接力规则见 [handoff.md](sops/handoff.md)。
 
-## Magpie 回退
+## 原生角色安装与维护（原“Magpie 回退”资料）
 
 ### 已安装内容
 
@@ -58,9 +65,9 @@ Explorer/Reviewer 的只读是任务约束，不是强制沙箱；派完必须�
   `wf-reviewer`、`wf-advisor`，由 Magpie 写入 `.codex/agents/`；
   `design-reviewer` 只供 `wf-design` 使用。
 - 角色名统一带 `wf-` 前缀，用来和 Codex 自带的 `Explorer`、`Executor`、`Designer`、
-  `Reviewer`、`ExpertAdvisor` 区分；自带角色没有个人配置的模型和思考档，不用于回退。
+  `Reviewer`、`ExpertAdvisor` 区分；自带角色没有个人配置的模型和思考档，不用于当前原生路径。
 - **禁止把 Codex 自带角色当 Magpie 角色**：即使临时给它指定模型也不允许。
-  Magpie 回退只调用上表五个 `wf-*` 自定义角色；工具由 Codex 承载不改变角色的配置归属。
+  当前原生路径只调用上表五个 `wf-*` 自定义角色；工具由 Codex 承载不改变角色的配置归属。
 - 全局配置将同时活动的子 Agent 限制为 3 个：
   `[agents]` 下的 `max_concurrent_threads_per_session = 3`。
 - `default-sentinel.toml.example` 只是可选模板，未安装为默认角色。
@@ -118,10 +125,10 @@ V1 工具可能是延迟加载的 `spawn_agent`、`wait`、`close_agent`，参�
 
 ## 恢复
 
-1. 先恢复 codexhost：安装 `>= 0.24.0`，确认 `codexhost-delegation` 技能存在，
-   按上面的预检确认 DSH/Kimi/ZCode 至少一个 `ready`。
+1. 先恢复当前 Agent 的原生 `wf-*` 角色；只有明确使用外部 Harness 时才安装 codexhost
+   `>= 0.24.0`，确认 `codexhost-delegation` 技能存在并检查对应 Harness。
 2. 按 [environment.md](environment.md) 恢复四个专项技能。
-3. 按 [habits.md](habits.md) 的 Magpie 表恢复回退角色，跑一次
+3. 按 [habits.md](habits.md) 的原生角色表恢复配置，按需跑一次
    `ensure-agent-effort.py --apply` 补思考档；只填写模型标识，不写凭据。
 4. 恢复全局并发上限 3，保持可选哨兵未启用。
 5. 在新会话核对角色表、实际运行模型与思考档；缺角色时停止该路派遣，不用通用角色替代。
@@ -151,4 +158,6 @@ V1 工具可能是延迟加载的 `spawn_agent`、`wait`、`close_agent`，参�
 - 当前 Codex 桌面会话的 Magpie `wf-explorer` 原生调用仍被 V2 封装为密文，已中止，
   不计为 Magpie 运行通过；角色本身选的是 Magpie 自定义角色，不是 Codex 自带无前缀角色。
 - 曾通过 Codex Host 外层 Thread 探查 Magpie V1，因不符合“子 Agent 不继续派人”的调度边界，
-  已取消且不作为验证证据。日常顺序始终是 Codex Host 优先，确认不可用后才走 Magpie。
+  已取消且不作为验证证据。当时的顺序是 Codex Host 优先，现已改为当前 Agent 原生优先。
+
+以上是历史实测记录，不代表当前选路；现行默认是当前 Agent 原生，用户明确选择外部 Harness 时才使用 Codex Host。

@@ -1,7 +1,7 @@
 # 外部 Harness 角色提示
 
-codexhost 派遣时，把对应角色的整段提示放在任务文件开头，后面再写本次任务。
-这些提示与 `agents/*.toml` 的回退角色保持同一职责边界；不要在两套后端里改变角色含义。
+codexhost 外部 Harness 派遣时，把对应角色的整段提示放在任务文件开头，后面再写本次任务。
+这些提示与 `agents/*.toml` 的当前原生角色保持同一职责边界；不要在两种执行环境里改变角色含义。
 每次任务还必须附上主 Agent 选定的业务工作流、项目规则、当前阶段与停点。
 
 所有角色共用这段工作流约束：
@@ -65,7 +65,7 @@ problem. Stay read-only with respect to the work under review: do not create, ed
 or delete project files and do not run commands with write or external side effects.
 Follow important evidence and report material findings with exact source locations, reasons,
 and severity; explicitly say when no material findings exist. For simplification, propose
-only concrete behavior-preserving changes and leave implementation to the parent.
+only concrete behavior-preserving changes and leave implementation to the parent's assigned executor.
 Do not spawn subagents.
 ```
 

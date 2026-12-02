@@ -27,16 +27,11 @@ py -3 scripts/team_tools.py import --input snapshot.json --source-id design-aren
 
 默认保存到本地 `data/rankings/<来源>/<分类>/<时间>.json`，旧快照不覆盖。此目录不进入 Git；可共享的是采集工具和口径，不是声称实时更新的数据。
 
-## 推荐约束
+## 固定队伍与研究用途
 
-```powershell
-py -3 scripts/team_tools.py recommend --task website --budget balanced --models magpie/api/deepseek-v4.1-flash magpie/api/qwen4-max
-```
-
-- 用户给了可用模型：只从中选择，未登记的先补充 Harness 与费用信息。
-- 用户未给模型：按任务、榜单、用户偏好和预算推荐，并标出未配置或可能收费的项目。
-- 无对应榜单时仍可按偏好和本地表现推荐，但必须明确“无同口径榜单证据”。
-- 工具输出只是建议；每批派遣仍须用户允许，实际模型和 Harness 需要回读。
+- 当前只使用“原生效率队”：K3.1 Pro 规划，DeepSeek 探索、执行和设计执行，K3 设计，GLM-5.3 审查与疑难会诊。
+- 榜单、预算和偏好不参与日常派遣，不自动替换固定模型。
+- 只有用户明确要求重新评估搭配时，才使用这些证据和推荐工具；确认新搭配前先修改个人配置。
 
 ## 一套骨架，按环节调节
 

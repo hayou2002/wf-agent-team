@@ -1,30 +1,14 @@
 {
   "workflow": "wf-agent-team",
   "title": "Codex 小队调度",
-  "route": "小队模式、子 Agent、并行探索执行审查、codexhost 派遣、Magpie 回退与长任务分段接力",
+  "route": "小队模式、子 Agent、当前 Agent 原生协作、固定模型角色、并行探索执行审查与长任务接力",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-11-26",
-  "config": "当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检、模型匹配与 Kimi MCP 直连检查",
-  "config_where": "references/backends.md、references/habits.md、references/setup.md 与 references/kimi-mcp.md",
+  "updated": "2026-12-02",
+  "config": "仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊",
+  "config_where": "references/habits.md、references/setup.md 与 references/habits/teams.local.json",
   "config_status": "done",
   "sources": [
-    {
-      "name": "codexhost-delegation",
-      "mode": "reference",
-      "source": {
-        "kind": "local",
-        "label": "本机目录",
-        "root": "shared",
-        "rel": "codexhost-delegation"
-      },
-      "recorded": "2026-11-24",
-      "uses": "阶段 2：codexhost 外部 Agent 派遣、线程等待、追问与取消",
-      "digest": "sha256:9cfacf6f7f8cdce1a78d45c2092346916fd9d34b034c69b7a9d601c8d4d1ac41",
-      "files": {
-        "SKILL.md": "sha256:112f34807620f49b327f32d34345c100f9bea5515602acdc71592f7021c0ebf4"
-      }
-    },
     {
       "name": "oil-bug-fix",
       "mode": "reference",
@@ -37,13 +21,13 @@
         "root": "library",
         "rel": "oil-bug-fix"
       },
-      "recorded": "2026-11-21",
+      "recorded": "2026-12-02",
       "uses": "止损：两轮返工无进展后的根因排查与专家会诊",
-      "digest": "sha256:03242cdc44c99cf962be0263271afd73d2f358aab4be2cd3b564d78ef3a508e1",
+      "digest": "sha256:2d37f7e739591f9b67e6bfaae76e679a1d85e743ae2ac3cd63f70dcfbfc1a282",
       "files": {
         "evals/evals.json": "sha256:535d499aa5eabbc23c4d18233b564c9f9abfcd9a7262b7ab0668e2ec4de0ea1a",
-        "references/root-cause-methods.md": "sha256:c9b088cad86fa00fd4d539fb1ebbfa9fb61c124a7bb40ac0c87cf35d1705bae9",
-        "SKILL.md": "sha256:bb3dda98b498c049aea4e7413f1db026fcde43a37d16a2d063523a4614e59c17"
+        "references/root-cause-methods.md": "sha256:82203423cdd2d5095e5f2ec71ad1d4b7974da7cf7506a8cc79947d296e92ca0e",
+        "SKILL.md": "sha256:11d917fc5e60fa0dfeca15e41e2f752743e821f639b7b156d4bfd13c2492b4e6"
       }
     },
     {
@@ -58,13 +42,13 @@
         "root": "library",
         "rel": "oil-code-review"
       },
-      "recorded": "2026-11-21",
+      "recorded": "2026-12-02",
       "uses": "阶段 6：稳定产物的独立代码审查",
-      "digest": "sha256:ce348bdd60261f8e53335c73d8e99c413bc26f9b05c99cced27bddc2d8801381",
+      "digest": "sha256:9f3c34f61dfd61e63bb6b2679bcff40299acb0847925e27a6c6a686b62b42398",
       "files": {
-        "references/review-playbook.md": "sha256:b361589f67de6f77e296a27e0f31d5ecc723a0845c3f2e5105ba2eb45ebfef2d",
+        "references/review-playbook.md": "sha256:84d81088cf19b63fd41b5dd67cac74cad7afbb4f3f967e4906bd661b8291073c",
         "scripts/review_helper.py": "sha256:d4101b68dfc32f200bf849beef70a4e0447730f71d3e81cc0c5503ac5ef5890e",
-        "SKILL.md": "sha256:9b35916cdff258e1e9a6a56a27f5cec8259c470377195f28e858a86bb6eea19e",
+        "SKILL.md": "sha256:ac25014fdfa1e525f01dd85641098f81bdc51c005aa88d3463629979834ef969",
         "tests/test_review_helper.py": "sha256:8c35221b872b18b180089006631a4f4d304ab14e1db53b0c7f96a8b21987797b"
       }
     },
@@ -80,7 +64,7 @@
         "root": "library",
         "rel": "oil-explore"
       },
-      "recorded": "2026-11-21",
+      "recorded": "2026-12-02",
       "uses": "阶段 2：大量代码与资料探索的只读规范",
       "digest": "sha256:296d9cad0f728fbd9af28655f7af14a64422a9bb5d49bc158a91d9d85826aae9",
       "files": {
@@ -104,7 +88,7 @@
         "root": "library",
         "rel": "oil-plan"
       },
-      "recorded": "2026-11-21",
+      "recorded": "2026-12-02",
       "uses": "阶段 3：主 Agent 制定方案与任务契约",
       "digest": "sha256:fdf4a7d74119fd13032a61c8573bc1271b2916856eaca381f929fe1bbc5c594b",
       "files": {
@@ -115,5 +99,71 @@
       }
     }
   ],
-  "env_digest": "224512768c77d9e93ebe597725e322aa7387aaa6ea4384d1cf6763bf22499b16"
+  "env_digest": "ad2a31284fc9a86e204d79e2fb059a5877f9b39dab0711ffee500c1a2331142e",
+  "scripts": [
+    {
+      "name": "preflight",
+      "purpose": "原生小队角色、模型与思考档就绪检查",
+      "kind": "detector",
+      "lang": "python",
+      "entry": "scripts/preflight.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-02"
+    },
+    {
+      "name": "check_handoff",
+      "purpose": "新 Thread 前检查交接文件是否完整、未超长",
+      "kind": "detector",
+      "lang": "python",
+      "entry": "scripts/check_handoff.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-02"
+    },
+    {
+      "name": "agent_dashboard",
+      "purpose": "看板生成与本地预览",
+      "kind": "helper",
+      "lang": "python",
+      "entry": "scripts/agent_dashboard.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-02",
+      "contract": "legacy"
+    },
+    {
+      "name": "ensure_agent_effort",
+      "purpose": "恢复 Magpie 角色保存时丢掉的思考档",
+      "kind": "helper",
+      "lang": "python",
+      "entry": "scripts/ensure_agent_effort.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-02",
+      "contract": "legacy"
+    },
+    {
+      "name": "ensure_kimi_mcp",
+      "purpose": "检查或修复 Kimi Code 的 Magpie 搜索 MCP 条目",
+      "kind": "adapter",
+      "lang": "python",
+      "entry": "scripts/ensure_kimi_mcp.py",
+      "test": "",
+      "target": "kimi-code",
+      "last_verified": "2026-12-02",
+      "contract": "legacy"
+    },
+    {
+      "name": "team_tools",
+      "purpose": "模型证据快照、队伍推荐与项目档案脚手架",
+      "kind": "helper",
+      "lang": "python",
+      "entry": "scripts/team_tools.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-02",
+      "contract": "legacy"
+    }
+  ]
 }

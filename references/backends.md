@@ -1,17 +1,18 @@
-# 小队后端：codexhost 主用，Magpie 回退
+# 小队执行环境：当前 Agent 原生优先，外部 Harness 显式选择
 
 ## 选路
 
-每次启用小队、每个阶段只选一条后端：
+每次启用小队、每个角色只选一个执行环境：
 
-| 条件 | 后端 |
+| 条件 | 执行环境 |
 | --- | --- |
-| 默认，无需先做完整预检 | **codexhost 直接派遣** |
-| 确认连接/派遣失败且没有创建子线程，或用户明确要求 | **Magpie 回退** |
-| 派遣结果状态不明 | **先读取/查重，不切换到另一后端重跑** |
-| 两者都不可用 | 主 Agent 自己完成；不宣称小队已启动 |
+| 默认，无需先做完整预检 | **当前 Agent／Harness 原生子 Agent** |
+| 用户明确点名 PI、WorkBuddy、Kimi Code、ZCode 或 codexhost | **codexhost 外部 Thread** |
+| 派遣结果状态不明 | **先读取/查重，不切换执行环境重跑** |
+| 当前角色不可用 | 暂停受影响路线，使用已批准配置或请用户决定 |
 
-正常派遣不跑预检。连接失败或用户点名检查时，运行：
+正常派遣不跑预检。当前 Codex 角色异常或用户点名检查时，运行 `py -3 scripts/preflight.py magpie`；
+只有明确选择外部 Harness 后才运行 `py -3 scripts/preflight.py codexhost`：
 
 ```powershell
 py -3 scripts/preflight.py codexhost
@@ -22,7 +23,7 @@ py -3 scripts/preflight.py magpie
 加 `--json` 可供其他脚本消费；加 `--role wf-explorer` 可只查一个角色。详细命令输出不进主对话。
 
 Codex Host 的检查口径是 Host 可连，以及本次所需 Harness、模型、思考档可用。
-Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`、
+当前 Codex 的原生角色由 Magpie 配置，但 Magpie 不是另一个执行后端。检查口径是 `codexAgentsV1=true`、
 `multi_agent_v2=false`、Codex 角色目录中的 `wf-*.toml` 模型与思考档，以及禁止继续派人的角色约束。
 
 模型匹配取标识最后一个 `/` 后的完整名称：`prefix/api/kimi-k3` 匹配 `kimi-k3`，
@@ -41,9 +42,8 @@ Magpie 没有同等的 Host 进程概念，检查口径是 `codexAgentsV1=true`�
 - **WorkBuddy 的 Magpie 自定义模型以 `custom-local:` 前缀识别**：`custom-local:Kimi K3` 和 `custom-local:DeepSeek V4.1 Flash`；显示名末尾没有 `-1`。`kimi-k3-1` 和不带前缀的 `deepseek-v4.1-flash` 是 WorkBuddy 内置模型，不是用户的 Magpie 配置。不得把“内置可用”当作“用户已配置”，也不得自动换成内置模型。新增模型须先由用户在 Magpie 中配置并出现在该自定义列表，再更新角色映射。
 - DSH、Kimi Code、ZCode 的模型 ID 仍走 `magpie/...`；Magpie 目前仍是这些 Harness 的模型网关
 
-> 这里的“Magpie 回退”只指**调度层**回退到 Codex 原生 V1 + Magpie 角色；
-> 不表示已经切断 DSH/Kimi/ZCode 的 Magpie 模型路由。要彻底停用 Magpie，
-> 需要另配各 Harness 的原生模型账号。
+> 当前 Codex 使用 Magpie 配置的 `wf-*` 角色，不代表调用了外部 Agent。
+> DSH/Kimi/ZCode 的模型路由与当前原生路径是两件事，不混为“后端回退”。
 
 ## Kimi Code MCP 前置检查
 
@@ -62,7 +62,7 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 登录或其他服务器。Kimi 需为 2.8.0+（当前可用 canary），详细背景与验证见
 [kimi-mcp.md](kimi-mcp.md)。
 
-## 默认角色映射
+## 外部 Harness 备选映射（仅显式选择）
 
 | 角色 | Harness | 模型 | 思考档 |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ py -3 scripts/ensure_kimi_mcp.py --apply
 | `wf-reviewer` | `pi` | `magpie/api/glm-5.3` | `high` |
 | `wf-advisor` | `workbuddy` | `custom-local:Kimi K3` | 工具默认 |
 
-主 Agent 是当前用户会话及其模型，不在这张表里。默认方案二的规划偏好为 Codex + `api/kimi-k3.1-pro`，但不自动切换当前主会话；专项规划会话需另行获准。设计执行使用 WorkBuddy + `custom-local:DeepSeek V4.1 Flash`，独立会话承接设计契约。`wf-advisor` 按需派出，不进入标准小队默认流程。
+主 Agent 和默认子 Agent 都是当前会话所属 Harness，不使用这张外部表。只有用户明确选择“方案二”或其他跨 Harness 配置时，才按本表制定计划；专项规划会话与外部执行环境仍需计划授权。
 
 ## codexhost 派遣契约
 
@@ -127,18 +127,18 @@ worktree，主 Agent 在验收后自行处理。
 - 本工作流不虚构强制只读：设计者与顾问的角色限制也是任务契约，主 Agent 必须回读实际差异。
 - 不把密钥、登录凭据或私有 token 写进任务文件；只写需要的环境说明。
 
-## 回退到 Magpie
+## 返回当前 Agent 原生路径
 
-以下任一情况在**确认没有创建子线程后**回退，并在回复中写明 `backend=magpie` 和原因：
+外部 Harness 已被明确选择后，出现以下情况先报告；只有计划已批准返回当前 Agent 原生路径，且确认没有创建子线程时才切换：
 
 - `codexhost` 版本低于 `0.24.0`，Host 不可连，或 `RUNTIME_UNREACHABLE`
 - 目标 Harness `notInstalled`、`unavailable`、`error`
 - `delegate start` 明确失败且未创建 Thread，或外部 Harness 无法完成登录/审批
-- 用户明确要求使用 Magpie 的 `wf-*` 自定义角色
+- 用户明确要求回到当前 Codex 的 `wf-*` 自定义角色
 
 返回结果模糊、请求超时或 Thread 已创建但等待/读取失败时，先查询原 Thread，不能换后端重复执行。
 
-回退后：
+返回后：
 
 1. 运行 `py -3 scripts/preflight.py magpie`；只有思考档被界面保存冲掉时才运行
    `py -3 scripts/ensure_agent_effort.py --apply`，不要每次修改角色文件。
@@ -147,4 +147,4 @@ worktree，主 Agent 在验收后自行处理。
 3. 已经启动的 codexhost 线程先等待或取消并收集结果，不要在未告知用户的情况下
    用另一套 Agent 重跑同一任务。
 
-回退不是失败：它只是同一小队契约的另一条执行路径。不要为了“统一”而静默混用两条后端。
+外部 Thread 与当前原生路径不得静默混用或重复执行；未获计划授权的外部 Harness 不是故障回退选项。

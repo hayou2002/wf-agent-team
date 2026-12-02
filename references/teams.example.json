@@ -1,48 +1,38 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-11-26",
   "notes": [
-    "planner 由当前主 Agent 担任，不产生外派角色；其模型仅为可选升级建议。",
-    "外派模型需核对当前 Harness 目录；目录中存在不等于每个角色映射已切换。",
-    "成本等级为相对配置标签，不是实时报价；额外费用需用户确认。"
+    "仅为当前 Codex 的格式示例；实际个人配置放 references/habits/teams.local.json。",
+    "planner 是主控职责，不虚构 wf-planner 子角色；模型不符时提示切换。",
+    "只使用当前 Agent 原生子 Agent，不使用外部 Harness。"
   ],
   "models": [
-    {"id": "magpie/api/deepseek-v4.1-flash", "harness": "deepseek-harness", "cost_tier": "low"},
-    {"id": "magpie/api/glm-5.3", "harness": "zcode", "cost_tier": "unknown"},
-    {"id": "magpie/api/kimi-k3", "harness": "kimi-code", "cost_tier": "unknown"},
-    {"id": "magpie/api/kimi-k3.1-pro", "harness": "kimi-code", "cost_tier": "unknown"},
-    {"id": "magpie/api/qwen4-max", "harness": "kimi-code", "cost_tier": "unknown"}
+    {"key": "codex/kimi-k3.1-pro", "id": "api/kimi-k3.1-pro", "harness": "codex", "cost_tier": "unknown"},
+    {"key": "codex/deepseek-v4.1-flash", "id": "api/deepseek-v4.1-flash", "harness": "codex", "cost_tier": "low"},
+    {"key": "codex/kimi-k3", "id": "api/kimi-k3", "harness": "codex", "cost_tier": "unknown"},
+    {"key": "codex/glm-5.3", "id": "api/glm-5.3", "harness": "codex", "cost_tier": "unknown"}
   ],
   "teams": [
     {
-      "id": "default-balanced",
+      "id": "原生效率队",
+      "status": "default",
       "budget": "balanced",
-      "description": "同一套协作骨架，普通环节节省，高风险环节加强；不是独立流程。",
+      "description": "固定搭配：K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊。",
       "roles": {
-        "planner": {"model": "magpie/api/kimi-k3.1-pro", "thinking": "high"},
-        "explorer": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "low"},
-        "executor": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "high"},
-        "designer": {"model": "magpie/api/qwen4-max", "thinking": "high"},
-        "reviewer": {"model": "magpie/api/glm-5.3", "thinking": "high"}
-      }
-    },
-    {
-      "id": "focused-review",
-      "budget": "high",
-      "description": "仅提高规划、设计与独立审查强度；执行仍按任务选择，不默认全员高配。",
-      "roles": {
-        "planner": {"model": "magpie/api/kimi-k3.1-pro", "thinking": "max"},
-        "explorer": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "low"},
-        "executor": {"model": "magpie/api/deepseek-v4.1-flash", "thinking": "high"},
-        "designer": {"model": "magpie/api/qwen4-max", "thinking": "max"},
-        "reviewer": {"model": "magpie/api/glm-5.3", "thinking": "max"}
+        "planner": {"model": "codex/kimi-k3.1-pro", "thinking": "high"},
+        "explorer": {"model": "codex/deepseek-v4.1-flash", "thinking": "low"},
+        "executor": {"model": "codex/deepseek-v4.1-flash", "thinking": "high"},
+        "designer": {"model": "codex/kimi-k3", "thinking": "high"},
+        "design_executor": {"model": "codex/deepseek-v4.1-flash", "thinking": "high"},
+        "reviewer": {"model": "codex/glm-5.3", "thinking": "high"},
+        "advisor": {"model": "codex/glm-5.3", "thinking": "high"}
       }
     }
   ],
   "task_roles": {
-    "website": {"required": ["executor", "designer"]},
-    "uicomponent": {"required": ["executor", "designer"]},
-    "dataviz": {"required": ["executor", "designer"]},
+    "website": {"required": ["designer", "design_executor"]},
+    "uicomponent": {"required": ["designer", "design_executor"]},
+    "dataviz": {"required": ["designer", "design_executor"]},
     "fullstack": {"required": ["planner", "executor", "reviewer"]},
     "backend": {"required": ["executor", "reviewer"]},
     "debugging": {"required": ["explorer", "executor", "reviewer"]},

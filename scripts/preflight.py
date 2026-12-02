@@ -18,14 +18,14 @@ ROLE_MODELS = {
     "wf-executor": "deepseek-v4.1-flash",
     "wf-designer": "kimi-k3",
     "wf-reviewer": "glm-5.3",
-    "wf-advisor": "kimi-k3",
+    "wf-advisor": "glm-5.3",
 }
 ROLE_EFFORTS = {
-    "wf-explorer": "high",
+    "wf-explorer": "low",
     "wf-executor": "high",
     "wf-designer": "high",
     "wf-reviewer": "high",
-    "wf-advisor": "max",
+    "wf-advisor": "high",
 }
 ROLE_EXACT_MODELS = {
     ("workbuddy", "wf-designer"): "custom-local:Kimi K3",
@@ -204,8 +204,10 @@ def main() -> int:
             for item in result.get("roles", [])
         )
         print(f"OK {args.backend} {role_text}".rstrip())
+        print(f"结论：通过（退出码 0：{args.backend} 角色与模型就绪）")
     else:
         print(f"FAIL {args.backend}: {result.get('reason', '未知原因')}")
+        print(f"结论：命中（退出码 1：{args.backend} 未就绪）")
     return 0 if result["ok"] else 1
 
 

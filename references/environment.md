@@ -2,15 +2,14 @@
 
 > 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
 
-更新时间：2026-11-25
+更新时间：2026-12-02
 
 ## 技能依赖
 
 | 技能 | 版本 | 关系 | 来源 | 安装方式 |
 | --- | --- | --- | --- | --- |
-| codexhost-delegation | — | 引用 | 本机目录 | 随本机技能目录同步（无上游仓库） |
-| oil-bug-fix | 0.1.1 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx skills add oil-oil/oil-dev-skills --skill oil-bug-fix |
-| oil-code-review | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx skills add oil-oil/oil-dev-skills --skill oil-code-review |
+| oil-bug-fix | 0.1.5 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx skills add oil-oil/oil-dev-skills --skill oil-bug-fix |
+| oil-code-review | 0.4.1 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx skills add oil-oil/oil-dev-skills --skill oil-code-review |
 | oil-explore | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx skills add oil-oil/oil-dev-skills --skill oil-explore |
 | oil-plan | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx skills add oil-oil/oil-dev-skills --skill oil-plan |
 
@@ -20,7 +19,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | 当前会话主 Agent；codexhost 直接派遣优先；Magpie wf 角色回退；按需轻量预检、模型匹配与 Kimi MCP 直连检查 | references/backends.md、references/habits.md、references/setup.md 与 references/kimi-mcp.md | 已完成 |
+| (工作流) | 仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊 | references/habits.md、references/setup.md 与 references/habits/teams.local.json | 已完成 |
 
 ## 凭据与配置
 

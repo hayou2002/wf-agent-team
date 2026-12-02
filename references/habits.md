@@ -13,29 +13,27 @@
 
 ## 主工作台
 
-主 Agent 跟随**用户当前实际使用的 Agent、会话和模型**，可以是任意 Agent/模型。
-需求确认、拆解、方案、最终验收和对外交付都留在当前会话，不因启用小队切换主模型。
-默认直接办理，不主动评估组队；确有独立收益才提议，用户对本次明确分工方案同意前不创建任何子 Agent。
+主 Agent 跟随**用户当前实际使用的 Agent 和会话**，规划模型固定为 Kimi K3.1 Pro。
+需求确认、拆解、方案、最终验收和对外交付都留在当前会话；当前模型不符时在计划中提示切换，未确认支持前不虚构已切换。
+默认直接办理，不主动提议或评估组队；只有用户明确点名才读取队伍配置并制定计划，完整计划确认前不创建任何子 Agent。
 
-## codexhost 主用偏好
+## 当前 Agent 原生偏好
 
-- 默认直接用 codexhost 派遣，不做完整预检；失败或用户点名时才跑轻量脚本。
-- Explorer/Executor 走 `pi`，使用 `magpie/api/deepseek-v4.1-flash`，默认 `high`；简单探索可按次降为 `low`。
-- Designer/Advisor 走 `workbuddy`，使用 `custom-local:Kimi K3`，思考档跟随工具默认。
-- 设计执行走 `workbuddy` + `custom-local:DeepSeek V4.1 Flash`，独立会话接收设计契约。
-- WorkBuddy 的 Magpie 自定义模型仅允许 `custom-local:Kimi K3` 与 `custom-local:DeepSeek V4.1 Flash`；显示名末尾没有 `-1`。`kimi-k3-1` 和不带前缀的 `deepseek-v4.1-flash` 是内置模型，不属于用户配置，不得自动替换或推荐为已配置模型。
-- Reviewer 走 `pi`，使用 `magpie/api/glm-5.3`，思考档 `high`；只承担简单审查，高风险审查升级 ZCode。
-- 精确的 Harness/模型/思考档映射以 [backends.md](backends.md) 为准；本文件只记录偏好。
+- 执行环境固定为当前 Agent／Harness 的原生子 Agent，不使用外部执行环境。
+- 当前 Codex 使用 `wf-*` 自定义角色；Explorer 为 DeepSeek + `low`，Executor 为 DeepSeek + `high`，Designer 为 Kimi K3 + `high`，Reviewer 与 Advisor 为 GLM-5.3 + `high`。
+- 设计执行使用当前 Codex 的 `wf-executor` + DeepSeek，独立会话接收设计契约；不虚构新的角色。
+- 模型与 Harness 分开：角色可以用不同模型，但不因此自动换执行环境；所有派遣仍显式指定模型与思考档。
+- 不使用外部 Harness；`backends.md` 仅是历史调度资料，不属于当前执行路径。
 
-默认队伍为“方案二”：规划偏好 Codex + Kimi K3.1 Pro；探索与执行为 PI + DeepSeek V4.1 Flash；设计为 WorkBuddy + Kimi K3；设计执行为 WorkBuddy + DeepSeek V4.1 Flash；简单审查为 PI + GLM-5.3。方案一“日常通用队”保留备用。
+唯一队伍为“原生效率队”：K3.1 Pro 规划，DeepSeek 探索、执行和设计执行，K3 设计，GLM-5.3 审查与疑难会诊；没有备选队伍。
 
 个人机器配置见 `habits/teams.local.json`，不进 Git。主控不会自动切换当前会话模型；专项 Codex 规划会话仍需单独获准。
 
 `wf-advisor` 不进入标准小队默认流程；只有用户同意、复杂决策或两轮返工仍无进展时才派。
 
-## Magpie 回退角色
+## 原生角色配置
 
-codexhost 不可用时，沿用现有 `agents/*.toml` 与 Magpie 资源库：
+当前 Codex 沿用现有 `agents/*.toml` 与 Magpie 资源库；Magpie 提供角色配置，不是另一个执行 Harness：
 
 | 角色 | 模型 | 思考档 |
 | --- | --- | --- |
@@ -43,41 +41,36 @@ codexhost 不可用时，沿用现有 `agents/*.toml` 与 Magpie 资源库：
 | `wf-executor` | `api/deepseek-v4.1-flash` | `high` |
 | `wf-designer` | `api/kimi-k3` | `high` |
 | `wf-reviewer` | `api/glm-5.3` | `high` |
-| `wf-advisor` | `api/kimi-k3`（允许保留其他 Magpie 前缀） | `max` |
+| `wf-advisor` | `api/glm-5.3` | `high` |
 
-回退路径的思考档写在角色 TOML 的 `model_reasoning_effort`；在 Magpie 里重新保存角色
-会冲掉它。回退时先跑 `scripts/preflight.py magpie`，有漂移才用 `scripts/ensure_agent_effort.py --apply`。
+角色思考档写在 TOML 的 `model_reasoning_effort`；在 Magpie 里重新保存角色会冲掉它。
+只有角色缺失、配置异常或用户点名检查时才跑 `scripts/preflight.py magpie`，有漂移才用 `scripts/ensure_agent_effort.py --apply`。
 模型按最后一个 `/` 后的完整名称匹配，实际派遣保留完整前缀。命令见 [setup.md](setup.md)。
 
 ## 成本与效率
 
 - 模型证据、榜单快照与推荐规则见 [model-evidence.md](model-evidence.md)。具体 Team 搭配见本目录的 `teams.local.json`；正文映射和该文件需一起更新。
-- 默认使用一套协作骨架，按环节调节成本和质量；不要把“省钱队”和“攻坚队”执行成互相冲突的规则。
-- 用户给可用模型时只从中推荐；未提供时按任务和预算推荐，并标出未配置与可能收费的能力。
-- 默认零个子 Agent；有明确收益才提议，经用户同意才产生委派费用。
-- 每次派遣前都给具体方案并独立获准；第一批之后的每批重新确认，不把施工确认当派遣授权。
+- 只使用一套协作骨架和固定模型；不按榜单、预算或任务类型换模型。
+- 默认零个子 Agent；只有用户点名并确认完整计划才产生委派费用。
+- 一次授权覆盖计划内各阶段和约定返工；扩大范围、增加轮次或使用计划外资源才重新确认。
 - 提问只补用户才知道的目标、背景、验收和边界；一次 1–3 个，附推荐默认值，不问技术名词。
 - 小队不可用时继续走单 Agent 业务工作流；模型只有一个也能完成，不把多模型当作完成条件。
 - 默认一个角色、一次 Reviewer；最多三路并行，不按文件数量增加角色。
 - 大量输入交给 DeepSeek，主 Agent 只接收摘要；Reviewer 只读稳定产物。
 - 多个子 Agent 的结果合并成阶段卡：结果、整体进展、下一步、用户待办；没有待办写“无需操作”。
-- codexhost 外部线程不继承当前对话；长任务先写明文任务文件，派出后核对角色、模型和 Thread。
-- 一个 Thread 只做一件事；一次切片、集成或评审完成就短交接并换新 Thread，不在同一长会话无限续。
+- 当前原生子 Agent 使用 V1 明文任务，不使用外部 Thread。
+- 一个 Thread 聚焦同一角色的一件事；普通下一片和首次返工可续接，角色变化、独立审查、二次返工或上下文报警才交接新会话。
 - 同 Thread 最多返工一次；第二次返工、连续两轮无进展或 Harness 报限时先收尾。
 - 交接只写目标、Git 状态、改动、真实测试、后台进程、未解决项和禁区；不写整段对话、secret 或 token。
 - 上下文 token 和工具调用数当前不可观测；不伪造数值阈值，只按结构节点和 Harness 明确信号收尾。
-- 回退到 Magpie 时，第三方模型只用 V1；配置变更后新开会话。
-- 模型用量优先看各 Harness 自己的用量页；Magpie 仍是 DSH/Kimi/ZCode 的模型网关时，
-  可在 Magpie 查看第三方模型用量。不在 Codex 内重复建设统计。
+- 当前 Codex 中第三方模型只用 V1；配置变更后新开会话。
+- 模型用量看当前 Agent 或模型网关的用量页，不在 Codex 内重复建设统计。
 
 ## 维护
 
-- 换 codexhost 角色映射：改 [backends.md](backends.md) 和本表，先用
-  `codexhost harness inspect <id>` 确认模型与思考档仍存在。
-- 换 Magpie 回退角色：在 Magpie 资源库里改角色，跑一次
+- 换原生角色：在 Magpie 资源库里改角色，按需跑一次
   `ensure-agent-effort.py --apply`，再同步本表。
-- `wf-advisor` 在 codexhost 路径固定 K3；如果需要临时换更强模型，按次传
-  `--model` / `--thinking`，不要改默认表。
+- `wf-advisor` 固定 GLM-5.3 + `high`；不临时换其他模型。
 - 角色提示见 [roles.md](roles.md)；不要在两套后端里改变同一角色的职责边界。
 - 角色提示可保留既有英文执行约束；实际分析、进度与结果说明使用中文。
 - 榜单采集只写本地快照，不提交；模型、Harness 或思考档变更后重新核对推荐，不沿用旧结论。

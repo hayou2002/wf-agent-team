@@ -89,8 +89,10 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False))
     elif result["ok"]:
         print(f"OK handoff {result['chars']} chars")
+        print(f"结论：通过（退出码 0：交接完整，{result['chars']} 字符）")
     else:
         print("FAIL " + "；".join(result["problems"]))
+        print("结论：命中（退出码 1：交接缺项或超长）")
     return 0 if result["ok"] else 1
 
 
