@@ -4,7 +4,7 @@
   "route": "小队模式、子 Agent、当前 Agent 原生协作、固定模型角色、并行探索执行审查与长任务接力",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "config": "仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊",
   "config_where": "references/habits.md、references/setup.md 与 references/habits/teams.local.json",
   "config_status": "done",
@@ -16,12 +16,12 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-bug-fix",
-        "commit": "8b9cd3fb1fb40db57715a0c32487dc2ad502800e",
+        "commit": "20b8f827f79a710e6fee6b4fe240673e3d01da66",
         "label": "magpie 库",
         "root": "library",
         "rel": "oil-bug-fix"
       },
-      "recorded": "2026-12-02",
+      "recorded": "2026-12-04",
       "uses": "止损：两轮返工无进展后的根因排查与专家会诊",
       "digest": "sha256:2d37f7e739591f9b67e6bfaae76e679a1d85e743ae2ac3cd63f70dcfbfc1a282",
       "files": {
@@ -42,7 +42,7 @@
         "root": "library",
         "rel": "oil-code-review"
       },
-      "recorded": "2026-12-02",
+      "recorded": "2026-12-04",
       "uses": "阶段 6：稳定产物的独立代码审查",
       "digest": "sha256:9f3c34f61dfd61e63bb6b2679bcff40299acb0847925e27a6c6a686b62b42398",
       "files": {
@@ -64,7 +64,7 @@
         "root": "library",
         "rel": "oil-explore"
       },
-      "recorded": "2026-12-02",
+      "recorded": "2026-12-04",
       "uses": "阶段 2：大量代码与资料探索的只读规范",
       "digest": "sha256:296d9cad0f728fbd9af28655f7af14a64422a9bb5d49bc158a91d9d85826aae9",
       "files": {
@@ -88,7 +88,7 @@
         "root": "library",
         "rel": "oil-plan"
       },
-      "recorded": "2026-12-02",
+      "recorded": "2026-12-04",
       "uses": "阶段 3：主 Agent 制定方案与任务契约",
       "digest": "sha256:fdf4a7d74119fd13032a61c8573bc1271b2916856eaca381f929fe1bbc5c594b",
       "files": {
@@ -99,7 +99,7 @@
       }
     }
   ],
-  "env_digest": "ad2a31284fc9a86e204d79e2fb059a5877f9b39dab0711ffee500c1a2331142e",
+  "env_digest": "ab333dec821d1e6787593da8bb38c92a0eb4d770ab2a381439674142d6d49fb8",
   "scripts": [
     {
       "name": "preflight",
@@ -165,5 +165,30 @@
       "last_verified": "2026-12-02",
       "contract": "legacy"
     }
-  ]
+  ],
+  "history": [
+    {
+      "date": "2026-12-04",
+      "version": "0.18.2",
+      "reason": "补阶段表、约束、文件治理与维护入口；把计划模板和用法裁剪移入 playbook，SKILL 控制在 150 行内"
+    },
+    {
+      "date": "2026-12-04",
+      "version": "0.18.2",
+      "reason": "审阅盖章：2026-12-04 复核：补 7 阶段表与四条约束，计划模板/用法裁剪移入 playbook，SKILL 149 行；未做真实小队派遣试用"
+    },
+    {
+      "date": "2026-12-04",
+      "version": "0.0.1",
+      "reason": "版本体系统一重置：所有工作流从 0.0.1 起算"
+    },
+    {
+      "date": "2026-12-04",
+      "version": "0.0.1",
+      "reason": "审阅盖章：2026-12-04 版本体系统一重置为 0.0.1；内容审阅沿用本轮结论"
+    }
+  ],
+  "schema": 2,
+  "maker": "0.0.1",
+  "reviewed": "2026-12-04"
 }

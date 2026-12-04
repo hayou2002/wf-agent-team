@@ -1,5 +1,7 @@
 # wf-agent-team
 
+> 当前版本：`0.0.1`（2026-12-04）
+
 <p align="center">
   <img src="./assets/readme/hero.svg" width="100%" alt="wf-agent-team：主 Agent 经用户确认后调度探索、执行、设计、审查与专家角色">
 </p>
