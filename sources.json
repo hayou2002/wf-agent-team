@@ -4,7 +4,7 @@
   "route": "小队模式、子 Agent、当前 Agent 原生协作、固定模型角色、并行探索执行审查与长任务接力",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-12-04",
+  "updated": "2026-12-06",
   "config": "仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊",
   "config_where": "references/habits.md、references/setup.md 与 references/habits/teams.local.json",
   "config_status": "done",
@@ -40,7 +40,8 @@
         "commit": "",
         "label": "magpie 库",
         "root": "library",
-        "rel": "oil-code-review"
+        "rel": "oil-code-review",
+        "version": "0.4.1"
       },
       "recorded": "2026-12-04",
       "uses": "阶段 6：稳定产物的独立代码审查",
@@ -86,7 +87,8 @@
         "commit": "",
         "label": "magpie 库",
         "root": "library",
-        "rel": "oil-plan"
+        "rel": "oil-plan",
+        "version": "0.4.0"
       },
       "recorded": "2026-12-04",
       "uses": "阶段 3：主 Agent 制定方案与任务契约",
@@ -99,7 +101,7 @@
       }
     }
   ],
-  "env_digest": "ab333dec821d1e6787593da8bb38c92a0eb4d770ab2a381439674142d6d49fb8",
+  "env_digest": "83ea09f408b23ebfbe5ca07717c620ff0d53e8f0a50fafc75445bd98aa5babb5",
   "scripts": [
     {
       "name": "preflight",
@@ -164,6 +166,16 @@
       "target": "",
       "last_verified": "2026-12-02",
       "contract": "legacy"
+    },
+    {
+      "name": "check_deps",
+      "purpose": "开工前检查技能路径、系统依赖和来源完整性；可随工作流分发",
+      "kind": "detector",
+      "lang": "python",
+      "entry": "scripts/check_deps.py",
+      "test": "",
+      "target": "",
+      "last_verified": "2026-12-06"
     }
   ],
   "history": [
