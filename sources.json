@@ -118,6 +118,11 @@
       "date": "2026-12-12",
       "version": "0.0.2",
       "reason": "审阅盖章：0.0.2：主 Agent 按场景自主扩队；一次性子 Agent 与固定小队分层；补上下文预算、任务包、并行/返工判据与停点；补标准小队阶段表。check --strict 与 validate 通过。"
+    },
+    {
+      "date": "2026-12-12",
+      "version": "0.0.3",
+      "reason": "补充共享 AGENTS.md、独立工作树与分支看板、结构化 handoff、盲测评审、宿主 Orca 编排复用"
     }
   ],
   "schema": 2,
