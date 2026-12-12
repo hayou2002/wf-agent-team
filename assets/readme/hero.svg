@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="heroTitle heroDesc">
-  <title id="heroTitle">wf-agent-team：先分工，经同意再组队，最后统一验收</title>
-  <desc id="heroDesc">主 Agent 判断任务是否值得组队，用户同意后按角色派出 Codex 原生子 Agent，最后由主 Agent 统一验收。</desc>
+  <title id="heroTitle">wf-agent-team：先判断，按场景扩队，最后统一验收</title>
+  <desc id="heroDesc">主 Agent 判断任务是否值得扩队，按场景派出一次性子 Agent 或固定小队，最后由主 Agent 统一验收。</desc>
 
   <defs>
     <linearGradient id="panelSheen" x1="0" y1="0" x2="1" y2="1">
@@ -17,12 +17,12 @@
 
   <text x="64" y="176" fill="#14231C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="72" font-weight="600" letter-spacing="-1.2">wf-agent-team</text>
 
-  <text x="64" y="238" fill="#3E5A4D" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="30" font-weight="500">先分工，再组队，后验收。</text>
+  <text x="64" y="238" fill="#3E5A4D" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="30" font-weight="500">先判断，再扩队，后验收。</text>
 
-  <text x="64" y="294" fill="#6F8074" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="20">主 Agent 先判断，你同意后才派单。</text>
+  <text x="64" y="294" fill="#6F8074" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="20">主 Agent 先判断，按场景自主扩队。</text>
 
   <rect x="64" y="334" width="190" height="40" rx="20" fill="#C9922F"/>
-  <text x="159" y="360" text-anchor="middle" fill="#1B2A22" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" font-weight="700">需你同意 · 再派单</text>
+  <text x="159" y="360" text-anchor="middle" fill="#1B2A22" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" font-weight="700">按场景 · 自主扩队</text>
   <text x="272" y="360" fill="#7A8B7E" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="16">5 个固定角色 · 最多 3 路并行</text>
 
   <rect x="628" y="44" width="508" height="336" rx="18" fill="url(#panelSheen)" stroke="#2A4438" stroke-width="1"/>
@@ -33,7 +33,7 @@
   <rect x="656" y="96" width="452" height="44" rx="10" fill="#1D352A" stroke="#2E4A3B" stroke-width="1"/>
   <rect x="676" y="112" width="12" height="12" rx="2" transform="rotate(45 682 118)" fill="#C9922F"/>
   <text x="696" y="124" fill="#F2EFE6" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="19" font-weight="650">主 Agent</text>
-  <text x="1088" y="124" text-anchor="end" fill="#A9BCB0" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="15">判断 · 派单 · 验收</text>
+  <text x="1088" y="124" text-anchor="end" fill="#A9BCB0" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', sans-serif" font-size="15">判断 · 扩队 · 验收</text>
 
   <path d="M882 140 V148 H766 V154" fill="none" stroke="#3A5546" stroke-width="1.5"/>
   <path d="M882 148 H998 V154" fill="none" stroke="#3A5546" stroke-width="1.5"/>

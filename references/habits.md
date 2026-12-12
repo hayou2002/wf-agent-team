@@ -1,76 +1,44 @@
-# 小队调度 · 个人偏好
+# Codex 原生小队 · 个人偏好
 
-## 中文与阶段沟通
+## 角色模型
 
-- 思考、分析、任务说明、进度和结果均用中文；代码、命令、路径、模型 ID 和 Harness 名保留原文。
-- 开始一系列相关操作前，用 1–2 句说明当前阶段、整组动作和目标产出，不在每个小动作后汇报。
-- 默认用一条聊天进度报告表达“整体位置 + 新结果 + 子任务摘要 + 剩余步骤 + 用户待办”；只有阶段变化才新增一条，同阶段不重复。
-- 不要求用户打开独立网页；原生子 Agent 入口用于看细节，不能代替主 Agent 对整体计划的说明。每项用“具体任务 + 正在做什么 + 是否需要你”，不显示内部调度术语。
-- 进度报告保留引用块左侧竖线；子任务换行缩进，以灰底角色名、加粗结论和一句补充呈现，不使用角色 Emoji 或几何图标。
-- 轮询、等待、测试启动、准备复核等监控动作不向用户汇报；无新事实不重复“仍在处理”。
-- 多个子 Agent 由主控统一汇总；子 Agent 只向主控报告关键节点，不分别对用户刷屏。
-- 具体触发点与模板按 [communication.md](communication.md) 执行，此处是个人偏好摘要。
+| 角色（Magpie） | 模型 | 思考档 | 配置位置 |
+| --- | --- | --- | --- |
+| `wf-explorer` | `api/deepseek-v4.1-flash` | `low` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-explorer.toml` |
+| `wf-executor` | `api/deepseek-v4.1-flash` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-executor.toml` |
+| `wf-designer` | `api/kimi-k3` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-designer.toml` |
+| `wf-reviewer` | `api/glm-5.3` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-reviewer.toml` |
+| `wf-advisor` | 按次选择（不写 `model`） | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-advisor.toml` |
+| `design-reviewer` | `api/glm-5.3` | `high` | `wf-design` 交付前专用，不参与常规小队 |
 
-## 主工作台
+主 Agent 推荐使用 `api/kimi-k3.1-pro`，但不作为小队启用条件。当前主模型可以是四个可用模型中的任意一个。
+首版不创建 Lead 角色，不在任务中途静默更换统筹模型。
 
-主 Agent 跟随**用户当前实际使用的 Agent 和会话**，规划模型固定为 Kimi K3.1 Pro。
-需求确认、拆解、方案、最终验收和对外交付都留在当前会话；当前模型不符时在计划中提示切换，未确认支持前不虚构已切换。
-默认直接办理，不主动提议或评估组队；只有用户明确点名才读取队伍配置并制定计划，完整计划确认前不创建任何子 Agent。
-
-## 当前 Agent 原生偏好
-
-- 执行环境固定为当前 Agent／Harness 的原生子 Agent，不使用外部执行环境。
-- 当前 Codex 使用 `wf-*` 自定义角色；Explorer 为 DeepSeek + `low`，Executor 为 DeepSeek + `high`，Designer 为 Kimi K3 + `high`，Reviewer 与 Advisor 为 GLM-5.3 + `high`。
-- 设计执行使用当前 Codex 的 `wf-executor` + DeepSeek，独立会话接收设计契约；不虚构新的角色。
-- 模型与 Harness 分开：角色可以用不同模型，但不因此自动换执行环境；所有派遣仍显式指定模型与思考档。
-- 不使用外部 Harness；`backends.md` 仅是历史调度资料，不属于当前执行路径。
-
-唯一队伍为“原生效率队”：K3.1 Pro 规划，DeepSeek 探索、执行和设计执行，K3 设计，GLM-5.3 审查与疑难会诊；没有备选队伍。
-
-个人机器配置见 `habits/teams.local.json`，不进 Git。主控不会自动切换当前会话模型；专项 Codex 规划会话仍需单独获准。
-
-`wf-advisor` 不进入标准小队默认流程；只有用户同意、复杂决策或两轮返工仍无进展时才派。
-
-## 原生角色配置
-
-当前 Codex 沿用现有 `agents/*.toml` 与 Magpie 资源库；Magpie 提供角色配置，不是另一个执行 Harness：
-
-| 角色 | 模型 | 思考档 |
-| --- | --- | --- |
-| `wf-explorer` | `api/deepseek-v4.1-flash` | `low` |
-| `wf-executor` | `api/deepseek-v4.1-flash` | `high` |
-| `wf-designer` | `api/kimi-k3` | `high` |
-| `wf-reviewer` | `api/glm-5.3` | `high` |
-| `wf-advisor` | `api/glm-5.3` | `high` |
-
-角色思考档写在 TOML 的 `model_reasoning_effort`；在 Magpie 里重新保存角色会冲掉它。
-只有角色缺失、配置异常或用户点名检查时才跑 `scripts/preflight.py magpie`，有漂移才用 `scripts/ensure_agent_effort.py --apply`。
-模型按最后一个 `/` 后的完整名称匹配，实际派遣保留完整前缀。命令见 [setup.md](setup.md)。
+思考档只能写在角色 TOML 的 `model_reasoning_effort` 行；Magpie 的角色编辑器没有这个字段，
+在界面里保存角色会把它冲掉，描述里写“低思考/高思考”不影响运行时。保存后用
+`ensure-agent-effort.py --apply` 补回，命令见 [setup.md](setup.md)。
 
 ## 成本与效率
 
-- 模型证据、榜单快照与推荐规则见 [model-evidence.md](model-evidence.md)。具体 Team 搭配见本目录的 `teams.local.json`；正文映射和该文件需一起更新。
-- 只使用一套协作骨架和固定模型；不按榜单、预算或任务类型换模型。
-- 默认零个子 Agent；只有用户点名并确认完整计划才产生委派费用。
-- 一次授权覆盖计划内各阶段和约定返工；扩大范围、增加轮次或使用计划外资源才重新确认。
-- 提问只补用户才知道的目标、背景、验收和边界；一次 1–3 个，附推荐默认值，不问技术名词。
-- 小队不可用时继续走单 Agent 业务工作流；模型只有一个也能完成，不把多模型当作完成条件。
+- 默认主 Agent 直接做；有明确收益才派一次性子 Agent；T2 多工作流或上下文失控才升级固定小队；高风险动作仍按业务停点确认。
+- 扩队前先算上下文账：反复重读、信息量压过决策、两条以上独立工作流，才拆；同文件强耦合、严格串行不拆。
+- 共享最小事实包：目标、范围、相关文件、验收、禁改、已确认决策和返回格式；不让子 Agent 猜完整对话。
+- 主 Agent 不外包验收：子 Agent 汇报必须回读 diff、命令和真实页面。
 - 默认一个角色、一次 Reviewer；最多三路并行，不按文件数量增加角色。
 - 大量输入交给 DeepSeek，主 Agent 只接收摘要；Reviewer 只读稳定产物。
-- 多个子 Agent 的结果合并成阶段卡：结果、整体进展、下一步、用户待办；没有待办写“无需操作”。
-- 当前原生子 Agent 使用 V1 明文任务，不使用外部 Thread。
-- 一个 Thread 聚焦同一角色的一件事；普通下一片和首次返工可续接，角色变化、独立审查、二次返工或上下文报警才交接新会话。
-- 同 Thread 最多返工一次；第二次返工、连续两轮无进展或 Harness 报限时先收尾。
-- 交接只写目标、Git 状态、改动、真实测试、后台进程、未解决项和禁区；不写整段对话、secret 或 token。
-- 上下文 token 和工具调用数当前不可观测；不伪造数值阈值，只按结构节点和 Harness 明确信号收尾。
-- 当前 Codex 中第三方模型只用 V1；配置变更后新开会话。
-- 模型用量看当前 Agent 或模型网关的用量页，不在 Codex 内重复建设统计。
+- 所有角色默认不继承聊天历史；返工续接原角色，独立第二意见才新建。
+- 第三方模型只用 V1；配置变更后新开会话。长任务附明文任务文件，派出后核对子 Agent 任务与真实模型。
+- 不在 Codex 内重复建设用量统计，统一使用 Magpie 查看第三方模型用量。
 
 ## 维护
 
-- 换原生角色：在 Magpie 资源库里改角色，按需跑一次
-  `ensure-agent-effort.py --apply`，再同步本表。
-- `wf-advisor` 固定 GLM-5.3 + `high`；不临时换其他模型。
-- 角色提示见 [roles.md](roles.md)；不要在两套后端里改变同一角色的职责边界。
-- 角色提示可保留既有英文执行约束；实际分析、进度与结果说明使用中文。
-- 榜单采集只写本地快照，不提交；模型、Harness 或思考档变更后重新核对推荐，不沿用旧结论。
+- 更换模型时在 Magpie 资源库里改角色，跑一次 `ensure-agent-effort.py --apply` 补思考档，再同步本表。
+- 角色文件中的固定模型与思考档优先于临时派发参数；`wf-advisor` 故意不固定模型。
+- `default.toml` 哨兵只保留可选模板，不默认启用；它不能节省调用，也不是权限边界。
+- 角色指令使用英文，进度与结果说明使用用户的语言。
+
+## 参考
+
+- [怎样用好子 Agent](https://book.oiloil.org/articles/subagent-workflow)
+- [为什么不应盲目构建多 Agent 系统](https://book.oiloil.org/articles/dont-build-multi-agents)
+- [复杂项目 AI 提效](https://book.oiloil.org/articles/complex-project-ai-efficiency)

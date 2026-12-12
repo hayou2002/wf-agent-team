@@ -2,7 +2,7 @@
 
 > 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
 
-更新时间：2026-12-06
+更新时间：2026-12-12
 
 ## 开工前自检
 
@@ -17,10 +17,10 @@
 
 | 技能 | 版本 | 关系 | 来源 | 安装方式 | 用途 |
 | --- | --- | --- | --- | --- | --- |
-| oil-bug-fix | 0.1.5 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx --yes skills add oil-oil/oil-dev-skills --skill oil-bug-fix | 止损：两轮返工无进展后的根因排查与专家会诊 |
-| oil-code-review | 0.4.1 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx --yes skills add oil-oil/oil-dev-skills --skill oil-code-review | 阶段 6：稳定产物的独立代码审查 |
-| oil-explore | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx --yes skills add oil-oil/oil-dev-skills --skill oil-explore | 阶段 2：大量代码与资料探索的只读规范 |
-| oil-plan | 0.4.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx --yes skills add oil-oil/oil-dev-skills --skill oil-plan | 阶段 3：主 Agent 制定方案与任务契约 |
+| oil-bug-fix | 0.1.6 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx --yes skills add oil-oil/oil-dev-skills --skill oil-bug-fix | 止损：两轮返工无进展后的根因排查与专家会诊 |
+| oil-code-review | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx --yes skills add oil-oil/oil-dev-skills --skill oil-code-review | 阶段 6：稳定产物的独立代码审查 |
+| oil-explore | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx --yes skills add oil-oil/oil-dev-skills --skill oil-explore | 阶段 2：大量代码与资料探索的只读规范 |
+| oil-plan | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx --yes skills add oil-oil/oil-dev-skills --skill oil-plan | 阶段 3：主 Agent 制定方案与任务契约 |
 
 ## 自定义配置
 
@@ -28,7 +28,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | 仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊 | references/habits.md、references/setup.md 与 references/habits/teams.local.json | 已完成 |
+| (工作流) | Magpie 资源库 wf 角色、模型与思考档、派遣前预检 | references/habits.md 与 references/setup.md | 已完成 |
 
 ## 凭据与配置
 

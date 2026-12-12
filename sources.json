@@ -1,12 +1,12 @@
 {
   "workflow": "wf-agent-team",
-  "title": "Codex 小队调度",
-  "route": "小队模式、子 Agent、当前 Agent 原生协作、固定模型角色、并行探索执行审查与长任务接力",
+  "title": "Codex 原生小队",
+  "route": "小队模式、子 Agent、并行探索执行审查、Codex 原生团队调度",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-12-06",
-  "config": "仅当前 Agent 原生子 Agent；K3.1 Pro 规划，DeepSeek 探索执行，K3 设计，GLM-5.3 审查与疑难会诊",
-  "config_where": "references/habits.md、references/setup.md 与 references/habits/teams.local.json",
+  "updated": "2026-12-12",
+  "config": "Magpie 资源库 wf 角色、模型与思考档、派遣前预检",
+  "config_where": "references/habits.md 与 references/setup.md",
   "config_status": "done",
   "sources": [
     {
@@ -16,18 +16,20 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-bug-fix",
-        "commit": "20b8f827f79a710e6fee6b4fe240673e3d01da66",
+        "commit": "",
         "label": "magpie 库",
         "root": "library",
-        "rel": "oil-bug-fix"
+        "rel": "oil-bug-fix",
+        "url": "https://github.com/oil-oil/oil-dev-skills",
+        "version": "0.1.6"
       },
-      "recorded": "2026-12-04",
+      "recorded": "2026-12-12",
       "uses": "止损：两轮返工无进展后的根因排查与专家会诊",
-      "digest": "sha256:2d37f7e739591f9b67e6bfaae76e679a1d85e743ae2ac3cd63f70dcfbfc1a282",
+      "digest": "sha256:6118e2bc045a039c0c081920e1f8c4fee25a30454f6a2c6c112daa0f7498f0f1",
       "files": {
         "evals/evals.json": "sha256:535d499aa5eabbc23c4d18233b564c9f9abfcd9a7262b7ab0668e2ec4de0ea1a",
-        "references/root-cause-methods.md": "sha256:82203423cdd2d5095e5f2ec71ad1d4b7974da7cf7506a8cc79947d296e92ca0e",
-        "SKILL.md": "sha256:11d917fc5e60fa0dfeca15e41e2f752743e821f639b7b156d4bfd13c2492b4e6"
+        "references/root-cause-methods.md": "sha256:0f3ac55a472cd2c479fa259ff6d956886ff69e92ec7e6c6ee29902184ddd38e3",
+        "SKILL.md": "sha256:795fb96c46bb984356f277f3477fa7303caed94e5c5f0d8b04e3c8eb6ea1ed14"
       }
     },
     {
@@ -41,16 +43,17 @@
         "label": "magpie 库",
         "root": "library",
         "rel": "oil-code-review",
-        "version": "0.4.1"
+        "url": "https://github.com/oil-oil/oil-dev-skills",
+        "version": "0.6.0"
       },
-      "recorded": "2026-12-04",
+      "recorded": "2026-12-12",
       "uses": "阶段 6：稳定产物的独立代码审查",
-      "digest": "sha256:9f3c34f61dfd61e63bb6b2679bcff40299acb0847925e27a6c6a686b62b42398",
+      "digest": "sha256:bcc159fee0369e24dfd604dd6f8a156d508d2cbadb0aaf2f55b324178877a55a",
       "files": {
-        "references/review-playbook.md": "sha256:84d81088cf19b63fd41b5dd67cac74cad7afbb4f3f967e4906bd661b8291073c",
-        "scripts/review_helper.py": "sha256:d4101b68dfc32f200bf849beef70a4e0447730f71d3e81cc0c5503ac5ef5890e",
-        "SKILL.md": "sha256:ac25014fdfa1e525f01dd85641098f81bdc51c005aa88d3463629979834ef969",
-        "tests/test_review_helper.py": "sha256:8c35221b872b18b180089006631a4f4d304ab14e1db53b0c7f96a8b21987797b"
+        "references/review-playbook.md": "sha256:8d4717e6b93f7cc9f647fa12c9aedf81173593698c4a61b9ccf9f845dc4e5744",
+        "scripts/review_helper.py": "sha256:c146e040972c7f17280c5cb5296c1fd4a9cdc0c3efbc34d295039e0ea3045ef6",
+        "SKILL.md": "sha256:60309f7444e592406a6d36ac902a500baa766aa4881cc18d15140a91e006f65d",
+        "tests/test_review_helper.py": "sha256:b092d885954f8ea89fe6ea7cbe72de99657875b51ed26e90cf0bcd5ddfa03f30"
       }
     },
     {
@@ -60,21 +63,23 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-explore",
-        "commit": "41b4f85885003743a8537aa912b8b9b0cb3c92ab",
+        "commit": "",
         "label": "magpie 库",
         "root": "library",
-        "rel": "oil-explore"
+        "rel": "oil-explore",
+        "url": "https://github.com/oil-oil/oil-dev-skills",
+        "version": "0.6.0"
       },
-      "recorded": "2026-12-04",
+      "recorded": "2026-12-12",
       "uses": "阶段 2：大量代码与资料探索的只读规范",
-      "digest": "sha256:296d9cad0f728fbd9af28655f7af14a64422a9bb5d49bc158a91d9d85826aae9",
+      "digest": "sha256:a7d02d9d0665bda97ef46b0a59da733c60a29937b6b4d8aabd222b8ebef88a62",
       "files": {
-        "references/parallel-exploration.md": "sha256:3136036a041efbf893c5a097e8f5705b3e3fbb82255b895e01d85b60923b57f6",
-        "scripts/preferences.py": "sha256:c7d7d6fa8f4c167c3317856a8451d6739b0d432e2e2cd05b3fd3bc5f61e12197",
-        "scripts/repo_map.py": "sha256:9cec075d7940031e2fc83241dbe95b162460d0ef00a3f86bf10723d61bf6235a",
-        "SKILL.md": "sha256:921bee5a73eeb800c07fcb6fbd3db6170e7a9fdaf8ba0d7ea28623b910e200a1",
-        "tests/test_preferences.py": "sha256:ff61f47a4223671f6c5299e0edc11f057ce555512b668d6bd126ef24cd7e8a27",
-        "tests/test_repo_map.py": "sha256:b5a623d11eca789d99eb52e2421c52f8ec1c401ce6d4d15aa9537236db2e8563"
+        "references/parallel-exploration.md": "sha256:e2c30926a8d3c2b8b6005a5cb10eee60053f9b70540716f94f88dcead730f8d3",
+        "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
+        "scripts/repo_map.py": "sha256:d5d6fc4c1e916a18f5494174fc4668bedb9507a2e03aad0906dcae8bfed9b5a5",
+        "SKILL.md": "sha256:842456ef6924dd9e42692362dc96637c44d4840ae15a233ee73b3deb7fc0de09",
+        "tests/test_preferences.py": "sha256:a0cdb242e26bff67e974df0bb412c488fb5c6296c3c7bf8e90924909b29fae2b",
+        "tests/test_repo_map.py": "sha256:f6896e0980018ce4468c705bed78f985fcb6e1dc1ee30499a6bfc7bf12884bfc"
       }
     },
     {
@@ -88,119 +93,34 @@
         "label": "magpie 库",
         "root": "library",
         "rel": "oil-plan",
-        "version": "0.4.0"
+        "url": "https://github.com/oil-oil/oil-dev-skills",
+        "version": "0.6.0"
       },
-      "recorded": "2026-12-04",
+      "recorded": "2026-12-12",
       "uses": "阶段 3：主 Agent 制定方案与任务契约",
-      "digest": "sha256:fdf4a7d74119fd13032a61c8573bc1271b2916856eaca381f929fe1bbc5c594b",
+      "digest": "sha256:bb29439784436e2083139c07502fad142a5c3b1032e58f9d2f4ef28ca68c090a",
       "files": {
-        "references/plan-rubric.md": "sha256:bddef0ef18db1e8dec23a62e287207abdb80c6d388e88472ce9910d7f75a3950",
-        "references/subagent-mode.md": "sha256:243fb0cc31ba90ebce284a2246e5ddb6db522068433c3e9ac6e61ccf71ccd662",
-        "scripts/preferences.py": "sha256:c7d7d6fa8f4c167c3317856a8451d6739b0d432e2e2cd05b3fd3bc5f61e12197",
-        "SKILL.md": "sha256:28f6de780944b2f2559a5147b73a187f97f2d7d9c545f6360dbe9478061046d8"
+        "references/plan-rubric.md": "sha256:1d264ebf4f5d4d4dd3d29e074fbe2cf8be58058f34be1d53b04ebd32f2fba05a",
+        "references/subagent-mode.md": "sha256:d8343ad23bf4acd1a979ffa125f5b668a6dbdb2647251468080f64d263fe6137",
+        "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
+        "SKILL.md": "sha256:a959926832955d8649fe4f83d481907e43a791b0eff1ad7a9d994026d1459a5c"
       }
     }
   ],
-  "env_digest": "83ea09f408b23ebfbe5ca07717c620ff0d53e8f0a50fafc75445bd98aa5babb5",
-  "scripts": [
-    {
-      "name": "preflight",
-      "purpose": "原生小队角色、模型与思考档就绪检查",
-      "kind": "detector",
-      "lang": "python",
-      "entry": "scripts/preflight.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-02"
-    },
-    {
-      "name": "check_handoff",
-      "purpose": "新 Thread 前检查交接文件是否完整、未超长",
-      "kind": "detector",
-      "lang": "python",
-      "entry": "scripts/check_handoff.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-02"
-    },
-    {
-      "name": "agent_dashboard",
-      "purpose": "看板生成与本地预览",
-      "kind": "helper",
-      "lang": "python",
-      "entry": "scripts/agent_dashboard.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-02",
-      "contract": "legacy"
-    },
-    {
-      "name": "ensure_agent_effort",
-      "purpose": "恢复 Magpie 角色保存时丢掉的思考档",
-      "kind": "helper",
-      "lang": "python",
-      "entry": "scripts/ensure_agent_effort.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-02",
-      "contract": "legacy"
-    },
-    {
-      "name": "ensure_kimi_mcp",
-      "purpose": "检查或修复 Kimi Code 的 Magpie 搜索 MCP 条目",
-      "kind": "adapter",
-      "lang": "python",
-      "entry": "scripts/ensure_kimi_mcp.py",
-      "test": "",
-      "target": "kimi-code",
-      "last_verified": "2026-12-02",
-      "contract": "legacy"
-    },
-    {
-      "name": "team_tools",
-      "purpose": "模型证据快照、队伍推荐与项目档案脚手架",
-      "kind": "helper",
-      "lang": "python",
-      "entry": "scripts/team_tools.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-02",
-      "contract": "legacy"
-    },
-    {
-      "name": "check_deps",
-      "purpose": "开工前检查技能路径、系统依赖和来源完整性；可随工作流分发",
-      "kind": "detector",
-      "lang": "python",
-      "entry": "scripts/check_deps.py",
-      "test": "",
-      "target": "",
-      "last_verified": "2026-12-06"
-    }
-  ],
+  "env_digest": "910c8674d754db62de66ebfc5f9ea0d1db8153b227f71921b389f4d159f98447",
   "history": [
     {
-      "date": "2026-12-04",
-      "version": "0.18.2",
-      "reason": "补阶段表、约束、文件治理与维护入口；把计划模板和用法裁剪移入 playbook，SKILL 控制在 150 行内"
+      "date": "2026-12-12",
+      "version": "0.0.2",
+      "reason": "主 Agent 按场景自主扩队：一次性子 Agent 与固定小队分层，补上下文预算、任务包、并行/返工判据与停点；补标准小队阶段表，明确 Explore/Plan/Execute/Verify/Review/验收分工；更新 README/hero。此前本地未发布草案统一收口为 0.0.2"
     },
     {
-      "date": "2026-12-04",
-      "version": "0.18.2",
-      "reason": "审阅盖章：2026-12-04 复核：补 7 阶段表与四条约束，计划模板/用法裁剪移入 playbook，SKILL 149 行；未做真实小队派遣试用"
-    },
-    {
-      "date": "2026-12-04",
-      "version": "0.0.1",
-      "reason": "版本体系统一重置：所有工作流从 0.0.1 起算"
-    },
-    {
-      "date": "2026-12-04",
-      "version": "0.0.1",
-      "reason": "审阅盖章：2026-12-04 版本体系统一重置为 0.0.1；内容审阅沿用本轮结论"
+      "date": "2026-12-12",
+      "version": "0.0.2",
+      "reason": "审阅盖章：0.0.2：主 Agent 按场景自主扩队；一次性子 Agent 与固定小队分层；补上下文预算、任务包、并行/返工判据与停点；补标准小队阶段表。check --strict 与 validate 通过。"
     }
   ],
   "schema": 2,
-  "maker": "0.0.1",
-  "reviewed": "2026-12-04"
+  "maker": "0.0.6",
+  "reviewed": "2026-12-12"
 }

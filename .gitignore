@@ -8,6 +8,3 @@ __pycache__/
 Thumbs.db
 .work/
 preview/
-data/rankings/
-references/habits/
-!references/habits/README.md
