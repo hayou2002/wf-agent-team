@@ -1,4 +1,6 @@
-# Codex 原生小队 · 安装与恢复
+# 旧版 Codex 与 Magpie 专用配置记录
+
+以下是历史环境及实测记录，仅用于该环境的维护排障。普通派单不修改配置。
 
 本工作流明确依赖 Codex 原生子 Agent，不是跨宿主通用技能。
 
@@ -18,14 +20,7 @@ Magpie 的角色编辑器只有“模型”字段，没有思考档。角色 TOM
 `model_reasoning_effort` 是在界面之外补上的，在 Magpie 里重新保存该角色会被冲掉，
 角色就退回默认强度。描述里写“低思考/高思考”只是文字，不改变运行参数。
 
-每次启用小队前跑一次（幂等，正常时只打印“正常”，不改文件）：
-
-```text
-python "%USERPROFILE%\.config\magpie\library\skill-workspaces\wf-agent-team-workspace\tools\ensure-agent-effort.py" --apply
-```
-
-不装会话启动钩子：改 `hooks.json` 会改动受信任哈希，每次启动都要重新授权，成本高于收益。
-预检作为派遣前的一步执行即可，不需要额外授权。
+只读核对当前实际思考档。确需修复时，在获得配置维护授权后使用宿主正式入口，备份并回读。
 
 2026-11-22 实测：`wf-explorer` 跑最小任务后，路由日志为 `api/deepseek-v4.1-flash` + `effort: low`，
 同时主会话仍为 `high`，说明角色级思考档生效。改动前的角色副本在

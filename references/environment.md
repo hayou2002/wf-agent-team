@@ -2,13 +2,13 @@
 
 > 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
 
-更新时间：2026-12-12
+更新时间：2026-12-20
 
 ## 开工前自检
 
-第一次用，先跑一次全量探测；以后不用每次扫，真正用到时再按需补：
+日常只查当前缺项。以下命令适用于带检查脚本的工作流，否则使用下方 Maker 命令。
 
-- 首次使用：`py -3 scripts/check_deps.py --bootstrap`；缺的会提醒，确认后安装（要直接自动装加 `--yes`）。
+- 安装自检（可选）：`py -3 scripts/check_deps.py --bootstrap`，按授权安装。
 - 后续使用：不主动全量检查；某个步骤真正用到某依赖却发现没有时，跑 `py -3 scripts/check_deps.py --need 依赖名`。
 - 只有 wf-maker 时，把上面的 `check_deps.py` 换成 `wf.py deps <工作流>`。
 - 分享给其他人前跑一次 `deps --portable`，确保没有「来源缺失」。
@@ -20,7 +20,7 @@
 | oil-bug-fix | 0.1.6 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx --yes skills add oil-oil/oil-dev-skills --skill oil-bug-fix | 止损：两轮返工无进展后的根因排查与专家会诊 |
 | oil-code-review | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx --yes skills add oil-oil/oil-dev-skills --skill oil-code-review | 阶段 6：稳定产物的独立代码审查 |
 | oil-explore | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx --yes skills add oil-oil/oil-dev-skills --skill oil-explore | 阶段 2：大量代码与资料探索的只读规范 |
-| oil-plan | 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx --yes skills add oil-oil/oil-dev-skills --skill oil-plan | 阶段 3：主 Agent 制定方案与任务契约 |
+| oil-plan | f27d042afea5 / 本机 0.6.0 | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx --yes skills add oil-oil/oil-dev-skills --skill oil-plan | 复杂开发方案、约束与派单契约，复用已有方案 |
 
 ## 自定义配置
 
@@ -28,7 +28,7 @@
 
 | 技能 | 需要你定的事 | 记在哪 | 状态 |
 | --- | --- | --- | --- |
-| (工作流) | Magpie 资源库 wf 角色、模型与思考档、派遣前预检 | references/habits.md 与 references/setup.md | 已完成 |
+| (工作流) | 按宿主发现角色、权限、模型与成本 | references/roles.md | 已完成 |
 
 ## 凭据与配置
 

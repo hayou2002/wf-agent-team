@@ -1,12 +1,12 @@
 {
   "workflow": "wf-agent-team",
-  "title": "Codex 原生小队",
-  "route": "小队模式、子 Agent、并行探索执行审查、Codex 原生团队调度",
+  "title": "Agent 协作",
+  "route": "小队模式、子 Agent、并行探索执行审查、时间依赖与跨宿主调度",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-12-12",
-  "config": "Magpie 资源库 wf 角色、模型与思考档、派遣前预检",
-  "config_where": "references/habits.md 与 references/setup.md",
+  "updated": "2026-12-20",
+  "config": "按宿主发现角色、权限、模型与成本",
+  "config_where": "references/roles.md",
   "config_status": "done",
   "sources": [
     {
@@ -89,25 +89,23 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-plan",
-        "commit": "",
+        "commit": "f27d042afea561b67231034894e18c2b568d4b25",
         "label": "magpie 库",
         "root": "library",
-        "rel": "oil-plan",
-        "url": "https://github.com/oil-oil/oil-dev-skills",
-        "version": "0.6.0"
+        "rel": "oil-plan"
       },
-      "recorded": "2026-12-12",
-      "uses": "阶段 3：主 Agent 制定方案与任务契约",
-      "digest": "sha256:bb29439784436e2083139c07502fad142a5c3b1032e58f9d2f4ef28ca68c090a",
+      "recorded": "2026-12-20",
+      "uses": "复杂开发方案、约束与派单契约，复用已有方案",
+      "digest": "sha256:6b6092dced7035d501b21d78eed9e881d524fb9bef528d8835815e6085c95e22",
       "files": {
         "references/plan-rubric.md": "sha256:1d264ebf4f5d4d4dd3d29e074fbe2cf8be58058f34be1d53b04ebd32f2fba05a",
         "references/subagent-mode.md": "sha256:d8343ad23bf4acd1a979ffa125f5b668a6dbdb2647251468080f64d263fe6137",
         "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
-        "SKILL.md": "sha256:a959926832955d8649fe4f83d481907e43a791b0eff1ad7a9d994026d1459a5c"
+        "SKILL.md": "sha256:a5a2f7736124fb0f5ba90fedfe4c298ff3367885b7fb26aa3ba4c8cf9722dac6"
       }
     }
   ],
-  "env_digest": "910c8674d754db62de66ebfc5f9ea0d1db8153b227f71921b389f4d159f98447",
+  "env_digest": "ce53d8d283353c50a65579a92487080b06f72bb5a3edfc2830be1ffb994ca9db",
   "history": [
     {
       "date": "2026-12-12",
@@ -123,6 +121,16 @@
       "date": "2026-12-12",
       "version": "0.0.3",
       "reason": "补充共享 AGENTS.md、独立工作树与分支看板、结构化 handoff、盲测评审、宿主 Orca 编排复用"
+    },
+    {
+      "date": "2026-12-20",
+      "version": "0.0.4",
+      "reason": "按需读取完整方法，小改直通，协作按角色、时序、状态和有效证据调度"
+    },
+    {
+      "date": "2026-12-20",
+      "version": "0.0.5",
+      "reason": "应用 Maker 精简审计，按实际问题裁剪流程与重复工作，保留关键验收"
     }
   ],
   "schema": 2,
