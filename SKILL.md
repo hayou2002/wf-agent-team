@@ -3,13 +3,13 @@ name: wf-agent-team
 description: "需要子 Agent、并行协作、小队模式或跨会话交接时使用。判断任务能否同时执行，选择当前宿主可用角色，控制成本并验收。不用于简单问答、明确小改。"
 license: MIT
 metadata:
-  version: "0.0.7"
+  version: "0.0.8"
   compatibility: "Use the host's available delegation tools. Single-agent fallback."
 ---
 
 # Agent 协作
 
-先按业务工作流确定目标和权限。角色模板是可选增强，不是运行前提。已有足够证据、工作很小或协调成本更高时，主 Agent 直接完成并验证受影响部分，到此结束。不读附录、不填表、不额外组队。没有可用子 Agent 时保留主 Agent 能完成的部分，并把缺失的独立能力标为未验证。高风险操作仍按业务授权执行。
+先按业务工作流确定目标和权限。安装 Team 后，先按 [环境清单](references/environment.md) 配置并验证核心宿主能力。角色模板是可选增强，不是运行前提，但核心能力未完成“已安装、已配置、已验证”前，不宣称完整协作能力已经就绪。已有足够证据、工作很小或协调成本更高时，主 Agent 直接完成并验证受影响部分，到此结束。不读附录、不填表、不额外组队。没有可用子 Agent 时保留主 Agent 能完成的部分，并把缺失的独立能力标为未验证。高风险操作仍按业务授权执行。
 
 ## 何时委派
 
@@ -41,4 +41,4 @@ metadata:
 - 独立审查用干净上下文，不透露预设结论，并说明实现了上下文独立还是模型独立。相同任务续接原角色，两轮返工无进展即停止重复尝试，报告阻塞与已排除方向。
 - 发布、部署、删除、付费、外发和线上配置留在主线程，按授权执行。交付区分已验证、未验证和已失效的结论。
 
-仅维护时查看[依赖清单](references/environment.md)、[历史配置](references/habits.md)及[专用环境说明](references/setup.md)。
+首次使用和换宿主时查看[环境清单](references/environment.md)、[通用习惯](references/habits.md)及[专用环境说明](references/setup.md)。公共 environment 说明通用依赖，私人增量只保存当前宿主的角色映射、工具入口和个人配置。

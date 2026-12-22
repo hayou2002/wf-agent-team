@@ -30,6 +30,20 @@
         "evals/evals.json": "sha256:535d499aa5eabbc23c4d18233b564c9f9abfcd9a7262b7ab0668e2ec4de0ea1a",
         "references/root-cause-methods.md": "sha256:0f3ac55a472cd2c479fa259ff6d956886ff69e92ec7e6c6ee29902184ddd38e3",
         "SKILL.md": "sha256:795fb96c46bb984356f277f3477fa7303caed94e5c5f0d8b04e3c8eb6ea1ed14"
+      },
+      "dependency": "conditional",
+      "route_role": "失败止损",
+      "required": true,
+      "observed": {
+        "installed": "0.1.6",
+        "installed_at": "2026-12-23",
+        "upstream": "d911ea9ef26bf53b7c16e12786bd5704a6fa58c6",
+        "checked_at": "2026-12-23",
+        "origin": [
+          "commit",
+          "oil-oil/oil-dev-skills",
+          "skills/oil-bug-fix"
+        ]
       }
     },
     {
@@ -54,6 +68,20 @@
         "scripts/review_helper.py": "sha256:c146e040972c7f17280c5cb5296c1fd4a9cdc0c3efbc34d295039e0ea3045ef6",
         "SKILL.md": "sha256:60309f7444e592406a6d36ac902a500baa766aa4881cc18d15140a91e006f65d",
         "tests/test_review_helper.py": "sha256:b092d885954f8ea89fe6ea7cbe72de99657875b51ed26e90cf0bcd5ddfa03f30"
+      },
+      "dependency": "core",
+      "route_role": "独立审查",
+      "required": true,
+      "observed": {
+        "installed": "0.6.0",
+        "installed_at": "2026-12-23",
+        "upstream": "f27d042afea561b67231034894e18c2b568d4b25",
+        "checked_at": "2026-12-23",
+        "origin": [
+          "commit",
+          "oil-oil/oil-dev-skills",
+          "skills/oil-code-review"
+        ]
       }
     },
     {
@@ -80,6 +108,20 @@
         "SKILL.md": "sha256:842456ef6924dd9e42692362dc96637c44d4840ae15a233ee73b3deb7fc0de09",
         "tests/test_preferences.py": "sha256:a0cdb242e26bff67e974df0bb412c488fb5c6296c3c7bf8e90924909b29fae2b",
         "tests/test_repo_map.py": "sha256:f6896e0980018ce4468c705bed78f985fcb6e1dc1ee30499a6bfc7bf12884bfc"
+      },
+      "dependency": "core",
+      "route_role": "探索规范",
+      "required": true,
+      "observed": {
+        "installed": "0.6.0",
+        "installed_at": "2026-12-23",
+        "upstream": "d911ea9ef26bf53b7c16e12786bd5704a6fa58c6",
+        "checked_at": "2026-12-23",
+        "origin": [
+          "commit",
+          "oil-oil/oil-dev-skills",
+          "skills/oil-explore"
+        ]
       }
     },
     {
@@ -102,10 +144,24 @@
         "references/subagent-mode.md": "sha256:d8343ad23bf4acd1a979ffa125f5b668a6dbdb2647251468080f64d263fe6137",
         "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
         "SKILL.md": "sha256:a5a2f7736124fb0f5ba90fedfe4c298ff3367885b7fb26aa3ba4c8cf9722dac6"
+      },
+      "dependency": "core",
+      "route_role": "任务契约",
+      "required": true,
+      "observed": {
+        "installed": "0.6.0",
+        "installed_at": "2026-12-23",
+        "upstream": "f27d042afea561b67231034894e18c2b568d4b25",
+        "checked_at": "2026-12-23",
+        "origin": [
+          "commit",
+          "oil-oil/oil-dev-skills",
+          "skills/oil-plan"
+        ]
       }
     }
   ],
-  "env_digest": "14aef3a2ff9ad78b95edb30234433f2c1bfc216bfa145667f1bceaf148637f51",
+  "env_digest": "fa1630bf906bdc702ad3832b3f8d627e2876909433be677074df982ce9d7d13e",
   "history": [
     {
       "date": "2026-12-12",
@@ -141,6 +197,11 @@
       "date": "2026-12-23",
       "version": "0.0.7",
       "reason": "重做项目原生 Hero 与 README，移除过期角色和模型信息，突出按需协作、能力交接与证据验收"
+    },
+    {
+      "date": "2026-12-23",
+      "version": "0.0.8",
+      "reason": "补充公共 environment、依赖级别和宿主配置验证规则"
     }
   ],
   "schema": 2,
