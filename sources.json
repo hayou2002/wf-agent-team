@@ -136,6 +136,11 @@
       "date": "2026-12-23",
       "version": "0.0.6",
       "reason": "内置通用 Explorer、Artisan、Designer、Programer 角色，增加原生子 Agent 的能力与工具交接、缺失能力回退、必要与补充分支及动态调度规则"
+    },
+    {
+      "date": "2026-12-23",
+      "version": "0.0.7",
+      "reason": "重做项目原生 Hero 与 README，移除过期角色和模型信息，突出按需协作、能力交接与证据验收"
     }
   ],
   "schema": 2,

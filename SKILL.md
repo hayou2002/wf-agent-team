@@ -3,7 +3,7 @@ name: wf-agent-team
 description: "需要子 Agent、并行协作、小队模式或跨会话交接时使用。判断任务能否同时执行，选择当前宿主可用角色，控制成本并验收。不用于简单问答、明确小改。"
 license: MIT
 metadata:
-  version: "0.0.6"
+  version: "0.0.7"
   compatibility: "Use the host's available delegation tools. Single-agent fallback."
 ---
 
