@@ -4,7 +4,7 @@
   "route": "小队模式、子 Agent、并行探索执行审查、时间依赖与跨宿主调度",
   "status": "active",
   "created": "2026-11-21",
-  "updated": "2026-12-20",
+  "updated": "2026-12-23",
   "config": "按宿主发现角色、权限、模型与成本",
   "config_where": "references/roles.md",
   "config_status": "done",
@@ -105,7 +105,7 @@
       }
     }
   ],
-  "env_digest": "ce53d8d283353c50a65579a92487080b06f72bb5a3edfc2830be1ffb994ca9db",
+  "env_digest": "14aef3a2ff9ad78b95edb30234433f2c1bfc216bfa145667f1bceaf148637f51",
   "history": [
     {
       "date": "2026-12-12",
@@ -131,6 +131,11 @@
       "date": "2026-12-20",
       "version": "0.0.5",
       "reason": "应用 Maker 精简审计，按实际问题裁剪流程与重复工作，保留关键验收"
+    },
+    {
+      "date": "2026-12-23",
+      "version": "0.0.6",
+      "reason": "内置通用 Explorer、Artisan、Designer、Programer 角色，增加原生子 Agent 的能力与工具交接、缺失能力回退、必要与补充分支及动态调度规则"
     }
   ],
   "schema": 2,

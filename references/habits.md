@@ -1,42 +1,20 @@
-# 历史 Magpie 配置样例，仅在确认环境匹配时参考
+# Agent Team 习惯
 
-## 角色模型
+公开工作流不强制安装或使用 `agents/` 中的角色模板。它先读取当前宿主实际可见的原生子 Agent、权限、工具和费用，再按角色职责匹配。没有角色模板时由主 Agent 完成允许的部分，或明确标记缺失能力。
 
-| 角色（Magpie） | 模型 | 思考档 | 配置位置 |
-| --- | --- | --- | --- |
-| `wf-explorer` | `api/deepseek-v4.1-flash` | `low` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-explorer.toml` |
-| `wf-executor` | `api/deepseek-v4.1-flash` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-executor.toml` |
-| `wf-designer` | `api/kimi-k3` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-designer.toml` |
-| `wf-reviewer` | `api/glm-5.3` | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-reviewer.toml` |
-| `wf-advisor` | 按次选择（不写 `model`） | `high` | Magpie 资源库 › 子代理，落到 `.codex/agents/wf-advisor.toml` |
-| `design-reviewer` | `api/glm-5.3` | `high` | `wf-design` 交付前专用，不参与常规小队 |
+## 个人设置的归属
 
-主 Agent 推荐使用 `api/kimi-k3.1-pro`，但不作为小队启用条件。当前主模型可以是四个可用模型中的任意一个。
-首版不创建 Lead 角色，不在任务中途静默更换统筹模型。
+用户自己的角色映射、模型偏好、思考档和宿主专属工具属于私人工作流资产，不写进公开主体。个人环境可以将通用职责映射到当前已配置的角色，例如探索、手工、设计、开发四类角色。公开的 `Explorer`、`Artisan`、`Designer`、`Programer` 模板只在没有更合适的现有角色、且用户明确允许时作为可选恢复材料。
 
-思考档以当前宿主回读为准，不因派遣修改配置。
+## 通用习惯
 
-## 成本与效率
-
-- 默认主 Agent 直接做；有明确收益才派一次性子 Agent；T2 多工作流或上下文失控才升级固定小队；高风险动作仍按业务停点确认。
-- 扩队前先算上下文账：反复重读、信息量压过决策、两条以上独立工作流，才拆；同文件强耦合、严格串行不拆。
-- 共享最小事实包：目标、范围、相关文件、验收、禁改、已确认决策和返回格式；不让子 Agent 猜完整对话。
-- 主 Agent 不外包验收：子 Agent 汇报必须回读 diff、命令和真实页面。
-- 默认一个角色、一次 Reviewer；最多三路并行，不按文件数量增加角色。
-- 大量输入交给 DeepSeek，主 Agent 只接收摘要；Reviewer 只读稳定产物。
-- 所有角色默认不继承聊天历史；返工续接原角色，独立第二意见才新建。
-- 第三方模型只用 V1；配置变更后新开会话。长任务附明文任务文件，派出后核对子 Agent 任务与真实模型。
-- 不在 Codex 内重复建设用量统计，统一使用 Magpie 查看第三方模型用量。
-
-## 维护
-
-- 维护模型时按 [setup.md](setup.md) 核实配置和生效状态。
-- 角色文件中的固定模型与思考档优先于临时派发参数；`wf-advisor` 故意不固定模型。
-- `default.toml` 哨兵只保留可选模板，不默认启用；它不能节省调用，也不是权限边界。
-- 角色指令使用英文，进度与结果说明使用用户的语言。
-
-## 参考
-
-- [怎样用好子 Agent](https://book.oiloil.org/articles/subagent-workflow)
-- [为什么不应盲目构建多 Agent 系统](https://book.oiloil.org/articles/dont-build-multi-agents)
-- [复杂项目 AI 提效](https://book.oiloil.org/articles/complex-project-ai-efficiency)
+- 默认主 Agent 直接做，有明确收益才派一次性子 Agent。
+- 简单任务优先一个探索角色或一个手工角色。复杂项目才按需加入设计和开发角色。
+- 派发前核对角色、工具、权限和验证入口，不能把主 Agent 的能力当作子 Agent 已具备。
+- 共享最小事实包，包含目标、范围、材料、专业能力、工具、验收和返回格式。
+- 主 Agent 不外包最终验收，必须回读重要产物、差异、命令和真实页面。
+- 默认一个角色，最多三路并行，不按文件数量机械增加角色。
+- 返工续接原角色，独立第二意见使用全新上下文。
+- 两轮没有实质进展就停止重复尝试，整理假设、证据和缺口后换路或报告。
+- 不把一次任务中的临时指定写成长期偏好。
+- 不记录密钥值、私人路径、客户资料或其他敏感配置。
