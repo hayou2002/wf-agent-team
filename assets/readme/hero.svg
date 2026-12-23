@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="heroTitle heroDesc">
   <title id="heroTitle">wf-agent-team：按需协作，证据验收</title>
-  <desc id="heroDesc">主 Agent 判断任务是否值得委派，默认使用 Explorer 与 Artisan，复杂项目按需加入 Designer 与 Programer，最后由主 Agent 核验结果。</desc>
+  <desc id="heroDesc">主 Agent 判断任务是否值得委派，按需选择探索、手工、设计或开发能力，最后由主 Agent 核验结果。</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#F7F3EA"/>

@@ -1,47 +1,84 @@
-# wf-agent-team 环境清单
+# wf-agent-team 公共环境配方
 
-> 由 wf-maker 生成，请勿手改；要改就改 `sources.json` 后重跑 `wf.py env`。
+首次运行 `python scripts/check_deps.py --bootstrap`。加 `--full` 检查全部场景并尝试补齐增强项。宿主和工具通过正式入口配置。
+用 `--status --json` 查看已安装、已配置、已验证三项结果。用 `--need 名称` 检查对应分支。核心缺失阻塞完整主线，条件依赖只阻塞命中的路径，可选缺失允许降级。
+先执行下列最小验证，再用 `--record 名称 --stage verified --fingerprint 验证前指纹 --evidence 本地证据文件` 登记。验证结论由执行者负责。
+核心能力在初始化时准备，实际调用看当前步骤。关联工作流独立发版，按各自等级检查，复用有效成果并按约定返回。
+latest 优先稳定发布，无正式发布时取默认分支。个人映射、权限结果和验证记录留在本机。
 
-更新时间：2026-12-23
+先核对宿主派单、权限和回收入口。按 references/setup.md 运行一次只读任务，核对原始输入后分别记录派单和回收证据。
 
-## 开工前自检
+## 核心专业能力
 
-第一次用，先跑一次全量探测；以后不用每次扫，真正用到时再按需补：
+### dispatch · core · host · latest
 
-- 首次使用：`py -3 scripts/check_deps.py --bootstrap`；缺的会提醒，确认后安装（要直接自动装加 `--yes`）。
-- 后续使用：不主动全量检查；某个步骤真正用到某依赖却发现没有时，跑 `py -3 scripts/check_deps.py --need 依赖名`。
-- 只有 wf-maker 时，把上面的 `check_deps.py` 换成 `wf.py deps <工作流>`。
-- 分享给其他人前跑一次 `deps --portable`，确保没有「来源缺失」。
-- 依赖级别：`core` 缺失阻塞完整工作流，`conditional` 只在命中路径时阻塞，`optional` 允许降级，`host` 由宿主配置，`private` 不进入公共包。
-- 状态要分开确认：已安装、已配置、已验证。文件存在或来源已登记，都不等于真实能力已经就绪。
+- 职责　派发任务
+- dispatch 来源与安装　当前宿主的原生协作接口　通过宿主配置
+- dispatch 配置与权限　按职责选择实际可用角色，核对允许的工具和范围　只读
+- 验证　提交带独立任务标识的只读任务，获得宿主受理记录
+- 缺失　主线程处理允许的部分，暂停委派
 
-## 技能依赖
+### collect · core · host · latest
 
-| 技能 | 级别 | 版本 | 关系 | 来源 | 安装方式 | 用途 |
-| --- | --- | --- | --- | --- | --- | --- |
-| oil-bug-fix | conditional | 0.1.6 / 上游 d911ea9ef26b (2026-12-23) | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-bug-fix | npx --yes skills add oil-oil/oil-dev-skills --skill oil-bug-fix | 止损：两轮返工无进展后的根因排查与专家会诊 |
-| oil-code-review | core | 0.6.0 / 上游 f27d042afea5 (2026-12-23) | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-code-review | npx --yes skills add oil-oil/oil-dev-skills --skill oil-code-review | 阶段 6：稳定产物的独立代码审查 |
-| oil-explore | core | 0.6.0 / 上游 d911ea9ef26b (2026-12-23) | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-explore | npx --yes skills add oil-oil/oil-dev-skills --skill oil-explore | 阶段 2：大量代码与资料探索的只读规范 |
-| oil-plan | core | f27d042afea5 / 本机 0.6.0 / 上游 f27d042afea5 (2026-12-23) | 引用 | GitHub oil-oil/oil-dev-skills › skills/oil-plan | npx --yes skills add oil-oil/oil-dev-skills --skill oil-plan | 复杂开发方案、约束与派单契约，复用已有方案 |
+- 职责　回收与核实
+- collect 来源与安装　当前宿主的原生协作接口　通过宿主配置
+- collect 配置与权限　按职责选择实际可用角色，核对允许的工具和范围　读任务结果和输入
+- 验证　按任务标识取回行数及首尾内容，与原文件逐项比对
+- 缺失　阻塞依赖该结果的验收，不重复派发写入
 
-## 自定义配置
+## 专项专业能力
 
-第一次用到下面这些技能或工作流时,先问用户一次,再把结果记到对应位置;不改技能文件,不记密钥值。
+### scoped-write · conditional · host · latest
 
-| 技能 | 需要你定的事 | 记在哪 | 状态 |
-| --- | --- | --- | --- |
-| (工作流) | 按宿主发现角色、权限、模型与成本 | references/roles.md | 已完成 |
+- 职责　受限写入
+- 调用时机　需要让子 Agent 修改文件
+- scoped-write 来源与安装　当前宿主的原生协作接口　通过宿主配置
+- scoped-write 配置与权限　按职责选择实际可用角色，核对允许的工具和范围　只允许新建指定输出文件
+- 验证　在临时目录逆序复制样例行，核对输出、原件和目录差异
+- 缺失　回退主线程，保留写入受阻说明
 
-## 凭据与配置
+### oil-bug-fix · conditional · skill · latest
 
-本清单不记录任何密钥值。需要你自行准备的项目：
+- 职责　失败止损
+- 调用时机　故障复现后需要定位代码根因
+- oil-bug-fix 来源与安装　oil-oil/oil-dev-skills / skills/oil-bug-fix　通过宿主安装指定技能
+- oil-bug-fix 配置与权限　确认当前执行角色可读取技能并使用所需工具　默认只读，写入另按业务授权
+- 验证　复现一个受控缺陷，定位首个异常并给出回归检查
+- 缺失　保留复现和排除记录，暂停根因专线
 
-- 暂无登记；如果用到了需要密钥的步骤，用 `wf.py link <工作流> <技能> --credentials "需要什么、放在哪"` 补上。
+### oil-code-review · conditional · skill · latest
 
-## 恢复步骤
+- 职责　独立审查
+- 调用时机　业务流程要求独立代码审查
+- oil-code-review 来源与安装　oil-oil/oil-dev-skills / skills/oil-code-review　通过宿主安装指定技能
+- oil-code-review 配置与权限　确认当前执行角色可读取技能并使用所需工具　默认只读，写入另按业务授权
+- 验证　用隔离样例识别已知缺陷，回传位置和失败用例
+- 缺失　自查仅供参考，独立审查未完成时不得签收该项
 
-1. 先跑自检：`py -3 scripts/check_deps.py`（若存在）或 `wf.py deps <工作流>`。
-2. 缺的按上表安装；可自动补装的用 `wf.py deps <工作流> --fix`，逐项确认后执行。
-3. 用 `wf.py check <工作流>` 核对每个技能的版本是否和登记时一致。
-4. 按「自定义配置」逐项确认；待配置的先问用户，不要替用户选。
-5. 凭据按「凭据与配置」一节自行准备，不要写进本目录。
+### oil-explore · conditional · skill · latest
+
+- 职责　探索规范
+- 调用时机　跨模块开发调查需要追踪调用链
+- oil-explore 来源与安装　oil-oil/oil-dev-skills / skills/oil-explore　通过宿主安装指定技能
+- oil-explore 配置与权限　确认当前执行角色可读取技能并使用所需工具　默认只读，写入另按业务授权
+- 验证　在样例项目返回入口、调用方和测试位置
+- 缺失　保留普通只读调查，暂停专项调用链验收
+
+### oil-plan · conditional · skill · latest
+
+- 职责　任务契约
+- 调用时机　复杂开发任务缺少已确认的方案
+- oil-plan 来源与安装　oil-oil/oil-dev-skills / skills/oil-plan　通过宿主安装指定技能
+- oil-plan 配置与权限　确认当前执行角色可读取技能并使用所需工具　默认只读，写入另按业务授权
+- 验证　给定样例需求，返回边界、风险和可执行验收条件
+- 缺失　沿用已确认方案，否则暂停开发派单
+
+## 可选增强
+
+### oil-delegate · optional · skill · latest
+
+- 职责　仅在用户点名跨 CLI 委派时启用
+- oil-delegate 来源与安装　oil-oil/oil-dev-skills / skills/oil-delegate　通过宿主安装指定技能
+- oil-delegate 配置与权限　确认宿主可访问入口　按任务最小授权
+- 验证　检查目标执行器和授权，按需验证回传
+- 缺失　保持原生委派，不冒充外部执行器

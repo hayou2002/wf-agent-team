@@ -5,10 +5,54 @@
   "status": "active",
   "created": "2026-11-21",
   "updated": "2026-12-23",
-  "config": "按宿主发现角色、权限、模型与成本",
-  "config_where": "references/roles.md",
-  "config_status": "done",
+  "config": "先核对宿主派单、权限和回收入口。按 references/setup.md 运行一次只读任务，核对原始输入后分别记录派单和回收证据。",
   "sources": [
+    {
+      "name": "dispatch",
+      "mode": "inline",
+      "source": {
+        "kind": "plugin",
+        "provider": "当前宿主的原生协作接口"
+      },
+      "provider_type": "host",
+      "dependency": "core",
+      "uses": "派发任务",
+      "permissions": "只读",
+      "verify": "提交带独立任务标识的只读任务，获得宿主受理记录",
+      "missing": "主线程处理允许的部分，暂停委派",
+      "config": "按职责选择实际可用角色，核对允许的工具和范围"
+    },
+    {
+      "name": "collect",
+      "mode": "inline",
+      "source": {
+        "kind": "plugin",
+        "provider": "当前宿主的原生协作接口"
+      },
+      "provider_type": "host",
+      "dependency": "core",
+      "uses": "回收与核实",
+      "permissions": "读任务结果和输入",
+      "verify": "按任务标识取回行数及首尾内容，与原文件逐项比对",
+      "missing": "阻塞依赖该结果的验收，不重复派发写入",
+      "config": "按职责选择实际可用角色，核对允许的工具和范围"
+    },
+    {
+      "name": "scoped-write",
+      "mode": "inline",
+      "source": {
+        "kind": "plugin",
+        "provider": "当前宿主的原生协作接口"
+      },
+      "provider_type": "host",
+      "dependency": "conditional",
+      "uses": "受限写入",
+      "permissions": "只允许新建指定输出文件",
+      "verify": "在临时目录逆序复制样例行，核对输出、原件和目录差异",
+      "missing": "回退主线程，保留写入受阻说明",
+      "config": "按职责选择实际可用角色，核对允许的工具和范围",
+      "when": "需要让子 Agent 修改文件"
+    },
     {
       "name": "oil-bug-fix",
       "mode": "reference",
@@ -16,35 +60,18 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-bug-fix",
-        "commit": "",
-        "label": "magpie 库",
-        "root": "library",
-        "rel": "oil-bug-fix",
-        "url": "https://github.com/oil-oil/oil-dev-skills",
-        "version": "0.1.6"
-      },
-      "recorded": "2026-12-12",
-      "uses": "止损：两轮返工无进展后的根因排查与专家会诊",
-      "digest": "sha256:6118e2bc045a039c0c081920e1f8c4fee25a30454f6a2c6c112daa0f7498f0f1",
-      "files": {
-        "evals/evals.json": "sha256:535d499aa5eabbc23c4d18233b564c9f9abfcd9a7262b7ab0668e2ec4de0ea1a",
-        "references/root-cause-methods.md": "sha256:0f3ac55a472cd2c479fa259ff6d956886ff69e92ec7e6c6ee29902184ddd38e3",
-        "SKILL.md": "sha256:795fb96c46bb984356f277f3477fa7303caed94e5c5f0d8b04e3c8eb6ea1ed14"
+        "root": "shared",
+        "rel": "oil-bug-fix"
       },
       "dependency": "conditional",
-      "route_role": "失败止损",
-      "required": true,
-      "observed": {
-        "installed": "0.1.6",
-        "installed_at": "2026-12-23",
-        "upstream": "d911ea9ef26bf53b7c16e12786bd5704a6fa58c6",
-        "checked_at": "2026-12-23",
-        "origin": [
-          "commit",
-          "oil-oil/oil-dev-skills",
-          "skills/oil-bug-fix"
-        ]
-      }
+      "provider_type": "skill",
+      "version_policy": "latest",
+      "uses": "失败止损",
+      "when": "故障复现后需要定位代码根因",
+      "verify": "复现一个受控缺陷，定位首个异常并给出回归检查",
+      "missing": "保留复现和排除记录，暂停根因专线",
+      "config": "确认当前执行角色可读取技能并使用所需工具",
+      "permissions": "默认只读，写入另按业务授权"
     },
     {
       "name": "oil-code-review",
@@ -53,36 +80,18 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-code-review",
-        "commit": "",
-        "label": "magpie 库",
-        "root": "library",
-        "rel": "oil-code-review",
-        "url": "https://github.com/oil-oil/oil-dev-skills",
-        "version": "0.6.0"
+        "root": "shared",
+        "rel": "oil-code-review"
       },
-      "recorded": "2026-12-12",
-      "uses": "阶段 6：稳定产物的独立代码审查",
-      "digest": "sha256:bcc159fee0369e24dfd604dd6f8a156d508d2cbadb0aaf2f55b324178877a55a",
-      "files": {
-        "references/review-playbook.md": "sha256:8d4717e6b93f7cc9f647fa12c9aedf81173593698c4a61b9ccf9f845dc4e5744",
-        "scripts/review_helper.py": "sha256:c146e040972c7f17280c5cb5296c1fd4a9cdc0c3efbc34d295039e0ea3045ef6",
-        "SKILL.md": "sha256:60309f7444e592406a6d36ac902a500baa766aa4881cc18d15140a91e006f65d",
-        "tests/test_review_helper.py": "sha256:b092d885954f8ea89fe6ea7cbe72de99657875b51ed26e90cf0bcd5ddfa03f30"
-      },
-      "dependency": "core",
-      "route_role": "独立审查",
-      "required": true,
-      "observed": {
-        "installed": "0.6.0",
-        "installed_at": "2026-12-23",
-        "upstream": "f27d042afea561b67231034894e18c2b568d4b25",
-        "checked_at": "2026-12-23",
-        "origin": [
-          "commit",
-          "oil-oil/oil-dev-skills",
-          "skills/oil-code-review"
-        ]
-      }
+      "dependency": "conditional",
+      "provider_type": "skill",
+      "version_policy": "latest",
+      "uses": "独立审查",
+      "when": "业务流程要求独立代码审查",
+      "verify": "用隔离样例识别已知缺陷，回传位置和失败用例",
+      "missing": "自查仅供参考，独立审查未完成时不得签收该项",
+      "config": "确认当前执行角色可读取技能并使用所需工具",
+      "permissions": "默认只读，写入另按业务授权"
     },
     {
       "name": "oil-explore",
@@ -91,38 +100,18 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-explore",
-        "commit": "",
-        "label": "magpie 库",
-        "root": "library",
-        "rel": "oil-explore",
-        "url": "https://github.com/oil-oil/oil-dev-skills",
-        "version": "0.6.0"
+        "root": "shared",
+        "rel": "oil-explore"
       },
-      "recorded": "2026-12-12",
-      "uses": "阶段 2：大量代码与资料探索的只读规范",
-      "digest": "sha256:a7d02d9d0665bda97ef46b0a59da733c60a29937b6b4d8aabd222b8ebef88a62",
-      "files": {
-        "references/parallel-exploration.md": "sha256:e2c30926a8d3c2b8b6005a5cb10eee60053f9b70540716f94f88dcead730f8d3",
-        "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
-        "scripts/repo_map.py": "sha256:d5d6fc4c1e916a18f5494174fc4668bedb9507a2e03aad0906dcae8bfed9b5a5",
-        "SKILL.md": "sha256:842456ef6924dd9e42692362dc96637c44d4840ae15a233ee73b3deb7fc0de09",
-        "tests/test_preferences.py": "sha256:a0cdb242e26bff67e974df0bb412c488fb5c6296c3c7bf8e90924909b29fae2b",
-        "tests/test_repo_map.py": "sha256:f6896e0980018ce4468c705bed78f985fcb6e1dc1ee30499a6bfc7bf12884bfc"
-      },
-      "dependency": "core",
-      "route_role": "探索规范",
-      "required": true,
-      "observed": {
-        "installed": "0.6.0",
-        "installed_at": "2026-12-23",
-        "upstream": "d911ea9ef26bf53b7c16e12786bd5704a6fa58c6",
-        "checked_at": "2026-12-23",
-        "origin": [
-          "commit",
-          "oil-oil/oil-dev-skills",
-          "skills/oil-explore"
-        ]
-      }
+      "dependency": "conditional",
+      "provider_type": "skill",
+      "version_policy": "latest",
+      "uses": "探索规范",
+      "when": "跨模块开发调查需要追踪调用链",
+      "verify": "在样例项目返回入口、调用方和测试位置",
+      "missing": "保留普通只读调查，暂停专项调用链验收",
+      "config": "确认当前执行角色可读取技能并使用所需工具",
+      "permissions": "默认只读，写入另按业务授权"
     },
     {
       "name": "oil-plan",
@@ -131,37 +120,37 @@
         "kind": "github",
         "repo": "oil-oil/oil-dev-skills",
         "subpath": "skills/oil-plan",
-        "commit": "f27d042afea561b67231034894e18c2b568d4b25",
-        "label": "magpie 库",
-        "root": "library",
+        "root": "shared",
         "rel": "oil-plan"
       },
-      "recorded": "2026-12-20",
-      "uses": "复杂开发方案、约束与派单契约，复用已有方案",
-      "digest": "sha256:6b6092dced7035d501b21d78eed9e881d524fb9bef528d8835815e6085c95e22",
-      "files": {
-        "references/plan-rubric.md": "sha256:1d264ebf4f5d4d4dd3d29e074fbe2cf8be58058f34be1d53b04ebd32f2fba05a",
-        "references/subagent-mode.md": "sha256:d8343ad23bf4acd1a979ffa125f5b668a6dbdb2647251468080f64d263fe6137",
-        "scripts/preferences.py": "sha256:0c5d48eb6714bfb57fc0d8ffe1431fc509d484748583d8863bc8d23eee66ed6d",
-        "SKILL.md": "sha256:a5a2f7736124fb0f5ba90fedfe4c298ff3367885b7fb26aa3ba4c8cf9722dac6"
+      "dependency": "conditional",
+      "provider_type": "skill",
+      "version_policy": "latest",
+      "uses": "任务契约",
+      "when": "复杂开发任务缺少已确认的方案",
+      "verify": "给定样例需求，返回边界、风险和可执行验收条件",
+      "missing": "沿用已确认方案，否则暂停开发派单",
+      "config": "确认当前执行角色可读取技能并使用所需工具",
+      "permissions": "默认只读，写入另按业务授权"
+    },
+    {
+      "name": "oil-delegate",
+      "mode": "reference",
+      "source": {
+        "kind": "github",
+        "repo": "oil-oil/oil-dev-skills",
+        "subpath": "skills/oil-delegate",
+        "root": "shared",
+        "rel": "oil-delegate"
       },
-      "dependency": "core",
-      "route_role": "任务契约",
-      "required": true,
-      "observed": {
-        "installed": "0.6.0",
-        "installed_at": "2026-12-23",
-        "upstream": "f27d042afea561b67231034894e18c2b568d4b25",
-        "checked_at": "2026-12-23",
-        "origin": [
-          "commit",
-          "oil-oil/oil-dev-skills",
-          "skills/oil-plan"
-        ]
-      }
+      "dependency": "optional",
+      "provider_type": "skill",
+      "version_policy": "latest",
+      "uses": "仅在用户点名跨 CLI 委派时启用",
+      "verify": "检查目标执行器和授权，按需验证回传",
+      "missing": "保持原生委派，不冒充外部执行器"
     }
   ],
-  "env_digest": "fa1630bf906bdc702ad3832b3f8d627e2876909433be677074df982ce9d7d13e",
   "history": [
     {
       "date": "2026-12-12",
@@ -202,9 +191,35 @@
       "date": "2026-12-23",
       "version": "0.0.8",
       "reason": "补充公共 environment、依赖级别和宿主配置验证规则"
+    },
+    {
+      "date": "2026-12-23",
+      "version": "0.0.8",
+      "reason": "单次委派保留短入口。复杂交接、盲评、优化复核和身份核实恢复为按需章节，保留停点与异常处理，避免普通任务重复走完整流程。"
+    },
+    {
+      "date": "2026-12-23",
+      "version": "0.0.9",
+      "reason": "阶段性收口：恢复复杂派发、跨窗口接力、独立盲评和优化复核方法，保留轻量入口"
     }
   ],
   "schema": 2,
-  "maker": "0.0.6",
-  "reviewed": "2026-12-12"
+  "recipe": 1,
+  "core_routes": [
+    "dispatch",
+    "collect"
+  ],
+  "scripts": [
+    {
+      "name": "check_deps",
+      "purpose": "开工前检查技能路径、系统依赖和来源完整性；可随工作流分发",
+      "kind": "detector",
+      "lang": "python",
+      "entry": "scripts/check_deps.py",
+      "test": "",
+      "target": "",
+      "last_verified": ""
+    }
+  ],
+  "env_digest": "efd2f6955605d113c98a2372399b71509858941deac53c137a28cf0b6b553234"
 }
